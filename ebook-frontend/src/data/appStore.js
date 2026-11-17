@@ -235,7 +235,9 @@ export async function ensureOrdersLoaded(force = false, { adminView = false, fil
     items: (item.items || []).map((line) => ({
       bookId: String(line.bookId),
       qty: Number(line.qty) || 1,
-      unitPrice: Number(line.unitPrice) || 0
+      unitPrice: Number(line.unitPrice) || 0,
+      title: line.title,
+      isbn: line.isbn
     }))
   }));
   ordersLoaded = true;
@@ -494,9 +496,7 @@ export async function checkoutSelected() {
   if (!state.user.id) {
     return;
   }
-  await checkoutCart(state.user.id);
-  await ensureCartLoaded(true);
-  await ensureOrdersLoaded(true);
+  return checkoutCart(state.user.id);
 }
 
 // 按订单号更新订单状态（pending/paid/cancelled）。

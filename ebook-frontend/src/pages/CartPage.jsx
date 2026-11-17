@@ -78,7 +78,8 @@ export async function cartAction({ request }) {
 
   if (intent === "checkout") {
     try {
-      await checkoutSelected();
+      const accepted = await checkoutSelected();
+      return redirect(`/checkout/${accepted.id}`);
     } catch (error) {
       await ensureBooksLoaded(true);
       await ensureCartLoaded(true);
@@ -87,7 +88,6 @@ export async function cartAction({ request }) {
         message: getApiErrorMessage(error, "结算失败，请检查库存后重试。")
       };
     }
-    throw redirect("/orders");
   }
 
   return null;

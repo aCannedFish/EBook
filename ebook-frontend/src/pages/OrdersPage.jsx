@@ -116,7 +116,8 @@ function OrdersPage({
     .map((order) => {
       const items = (order.items || [])
         .map((item) => {
-          const book = books.find((entry) => entry.id === item.bookId);
+          const current = books.find((entry) => entry.id === item.bookId);
+          const book = item.title ? { ...current, title: item.title, isbn: item.isbn } : current;
           if (!book) {
             return null;
           }

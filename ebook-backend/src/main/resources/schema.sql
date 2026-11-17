@@ -27,7 +27,8 @@ CREATE TABLE books (
     stock_text VARCHAR(50) NOT NULL,
     stock_qty INT NOT NULL DEFAULT 0,
     cover_url VARCHAR(512),
-    description TEXT NOT NULL
+    description TEXT NOT NULL,
+    INDEX idx_books_category_price (category, price)
 );
 
 CREATE TABLE cart_items (

@@ -1,0 +1,129 @@
+{
+  "method": "POST",
+  "path": "/api/admin/architecture/benchmark",
+  "status": 200,
+  "body": {
+    "database": "ebook_benchmark",
+    "bookCount": 100000,
+    "index": "idx_books_category_price(category, price)",
+    "query": "SELECT id, category, price FROM ebook_benchmark.books WHERE category='计算机' AND price BETWEEN 50 AND 100 ORDER BY price, id LIMIT 20",
+    "explain": [
+      {
+        "id": 1,
+        "select_type": "SIMPLE",
+        "table": "books",
+        "partitions": null,
+        "type": "range",
+        "possible_keys": "idx_books_category_price",
+        "key": "idx_books_category_price",
+        "key_len": "486",
+        "ref": null,
+        "rows": 6002,
+        "filtered": 100,
+        "Extra": "Using where; Using index"
+      }
+    ],
+    "rows": [
+      {
+        "id": 31,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 211,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 391,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 571,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 751,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 931,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 1111,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 1291,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 1471,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 1651,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 1831,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 2011,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 2191,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 2371,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 2551,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 2731,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 2911,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 3091,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 3271,
+        "category": "计算机",
+        "price": 50
+      },
+      {
+        "id": 3451,
+        "category": "计算机",
+        "price": 50
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+package com.ebook.backend.architecture;
+
+import com.ebook.backend.dto.OrderResponse;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+
+import java.util.List;
+import java.util.Map;
+
+/** 书城与订单中心之间的 HTTP RPC，服务凭证随内部请求发送，不进入 Kafka 订单消息。 */
+@Component
+@Profile("!test")
+public class OrderCenterClient {
+    private final RestClient http;
+
+    public OrderCenterClient(
+            @Value("${app.orders.url}") String url, @Value("${app.internal.key}") String key) {
+        http = RestClient.builder().baseUrl(url).defaultHeader("X-EBook-Service-Key", key).build();
+    }
+
+    public OrderResponse place(OrderCommand command) {
+        return http.post()
+                .uri("/internal/orders")
+                .body(command)
+                .retrieve()
+                .body(OrderResponse.class);
+    }
+
+    public List<OrderResponse> list(Long userId) {
+        return http.get()
+                .uri(
+                        builder -> {
+                            builder.path("/internal/orders");
+                            if (userId != null) {
+                                builder.queryParam("userId", userId);
+                            }
+                            return builder.build();
+                        })
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public OrderResponse update(Long userId, String orderNo, String status) {
+        return http.patch()
+                .uri(
+                        builder ->
+                                builder.path("/internal/orders/{id}")
+                                        .queryParam("userId", userId)
+                                        .queryParam("status", status)
+                                        .build(orderNo))
+                .retrieve()
+                .body(OrderResponse.class);
+    }
+
+    public List<Map<String, Object>> byRequest(String id) {
+        return http.get()
+                .uri("/internal/orders/by-request/{id}", id)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+}

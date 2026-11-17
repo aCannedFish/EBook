@@ -20,6 +20,8 @@ import { AssistantRoute, assistantAction, assistantLoader } from "./pages/Assist
 import { ProtectedRootRoute } from "./routes/Root";
 import { authRedirectLoader, logoutAction, requireAuthLoader } from "./routes/authRouteHandlers";
 import RouteErrorBoundary from "./routes/RouteErrorBoundary";
+import CheckoutPage, { checkoutLoader } from "./pages/CheckoutPage";
+import OperationsPage, { operationsLoader } from "./pages/OperationsPage";
 
 const router = createBrowserRouter([
   {
@@ -44,6 +46,8 @@ const router = createBrowserRouter([
         loader: requireAuthLoader,
         element: <ProtectedRootRoute />,
         children: [
+          { path: "checkout/:queueId", loader: checkoutLoader, element: <CheckoutPage /> },
+          { path: "admin/operations", loader: operationsLoader, element: <OperationsPage /> },
           {
             path: "books",
             loader: booksLoader,

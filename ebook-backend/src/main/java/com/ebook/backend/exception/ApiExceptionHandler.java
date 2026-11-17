@@ -1,23 +1,31 @@
 package com.ebook.backend.exception;
 
-import java.util.HashMap;
-import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/**
- * 全局 REST 异常处理器（Spring MVC {@link RestControllerAdvice}）。
- */
+import java.util.HashMap;
+import java.util.Map;
+
+/** 全局 REST 异常处理器（Spring MVC {@link RestControllerAdvice}）。 */
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+    @ExceptionHandler(com.ebook.backend.architecture.BookLimiter.Limited.class)
+    public ResponseEntity<Map<String, Object>> handleRateLimit(RuntimeException error) {
+        return ResponseEntity.status(429)
+                .header("Retry-After", "1")
+                .body(Map.of("status", 429, "message", error.getMessage()));
+    }
+
     /** 将分页范围、路径参数等方法级校验错误作为 400 返回。 */
-    @ExceptionHandler({jakarta.validation.ConstraintViolationException.class,
-            org.springframework.web.method.annotation.HandlerMethodValidationException.class,
-            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
+    @ExceptionHandler({
+        jakarta.validation.ConstraintViolationException.class,
+        org.springframework.web.method.annotation.HandlerMethodValidationException.class,
+        org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class
+    })
     public ResponseEntity<Map<String, Object>> handleParameters(Exception error) {
         return ResponseEntity.badRequest().body(Map.of("status", 400, "message", "请求参数不符合接口约束"));
     }
@@ -55,11 +63,14 @@ public class ApiExceptionHandler {
      * @return HTTP 400 + 第一个字段错误信息
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
+    public ResponseEntity<Map<String, Object>> handleValidation(
+            MethodArgumentNotValidException ex) {
         Map<String, Object> body = new HashMap<>();
-        body.put("message", ex.getBindingResult().getFieldError() != null
-                ? ex.getBindingResult().getFieldError().getDefaultMessage()
-                : "validation failed");
+        body.put(
+                "message",
+                ex.getBindingResult().getFieldError() != null
+                        ? ex.getBindingResult().getFieldError().getDefaultMessage()
+                        : "validation failed");
         return ResponseEntity.badRequest().body(body);
     }
 }

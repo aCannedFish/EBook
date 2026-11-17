@@ -1,0 +1,44 @@
+{
+  "captureMethod": "Playwright Chromium locator.screenshot",
+  "processing": "none",
+  "screenshots": [
+    {
+      "file": "docs/assignments/hw5/screenshots/accepted.png",
+      "url": "http://127.0.0.1:5173/admin/operations",
+      "capturedAt": "2026-11-06T01:16:39.623Z",
+      "sha256": "9540806166591b26d73625c4d6f1bc04e11a89787a9fb6eedd36c054afbbf68a"
+    },
+    {
+      "file": "docs/assignments/hw5/screenshots/pushed-result.png",
+      "url": "http://127.0.0.1:5173/admin/operations",
+      "capturedAt": "2026-11-06T01:16:42.305Z",
+      "sha256": "f18fc1b4070defd9e8428c38e127558a2b60bd8255c68ae9920e88da329af280"
+    },
+    {
+      "file": "docs/assignments/hw6/screenshots/rollback.png",
+      "url": "http://127.0.0.1:5173/admin/operations",
+      "capturedAt": "2026-11-06T01:16:44.126Z",
+      "sha256": "46f949e2a7f032429e9f4666b3bb1b46dfcb3429dd6d3400d551186bc95f6fad"
+    },
+    {
+      "file": "docs/assignments/hw7/screenshots/cache.png",
+      "url": "http://127.0.0.1:5173/admin/operations",
+      "capturedAt": "2026-11-06T01:16:46.091Z",
+      "sha256": "a5277ba94a519dc921558e3d85cfeac5aadfd199072b613ab81832f82a471568"
+    },
+    {
+      "file": "docs/assignments/hw7/screenshots/rate-limit.png",
+      "url": "http://127.0.0.1:5173/admin/operations",
+      "capturedAt": "2026-11-06T01:16:48.004Z",
+      "sha256": "efd39a0717ba5c75ff6211da8e014568c07dc8433f2965a790cf83cc915f014f"
+    },
+    {
+      "file": "docs/assignments/hw8/screenshots/explain.png",
+      "url": "http://127.0.0.1:5173/admin/operations",
+      "capturedAt": "2026-11-06T01:16:48.602Z",
+      "sha256": "4485006240906d6cd5001621c5bafa13f236e5196e8383acd4722bfd9a465b70"
+    }
+  ],
+  "fixtureBookId": 455,
+  "pageErrors": []
+}

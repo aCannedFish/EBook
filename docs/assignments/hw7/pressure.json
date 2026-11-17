@@ -1,0 +1,1024 @@
+{
+  "concurrency": 40,
+  "counts": {
+    "200": 5,
+    "429": 35
+  },
+  "responses": [
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 200,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-book-cache": "HIT",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "id": 455,
+        "title": "架构课程验证图书",
+        "author": "课程模拟作者",
+        "price": 80,
+        "category": "计算机",
+        "publisher": "课程模拟出版社",
+        "isbn": "9900000000005",
+        "format": "纸质书",
+        "stockType": "ok",
+        "stockText": "有货",
+        "stockQty": 15,
+        "coverUrl": null,
+        "description": "用于排队下单、跨库补偿与缓存验证。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 200,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-book-cache": "HIT",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "id": 455,
+        "title": "架构课程验证图书",
+        "author": "课程模拟作者",
+        "price": 80,
+        "category": "计算机",
+        "publisher": "课程模拟出版社",
+        "isbn": "9900000000005",
+        "format": "纸质书",
+        "stockType": "ok",
+        "stockText": "有货",
+        "stockQty": 15,
+        "coverUrl": null,
+        "description": "用于排队下单、跨库补偿与缓存验证。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 200,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-book-cache": "HIT",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "id": 455,
+        "title": "架构课程验证图书",
+        "author": "课程模拟作者",
+        "price": 80,
+        "category": "计算机",
+        "publisher": "课程模拟出版社",
+        "isbn": "9900000000005",
+        "format": "纸质书",
+        "stockType": "ok",
+        "stockText": "有货",
+        "stockQty": 15,
+        "coverUrl": null,
+        "description": "用于排队下单、跨库补偿与缓存验证。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 200,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-book-cache": "HIT",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "id": 455,
+        "title": "架构课程验证图书",
+        "author": "课程模拟作者",
+        "price": 80,
+        "category": "计算机",
+        "publisher": "课程模拟出版社",
+        "isbn": "9900000000005",
+        "format": "纸质书",
+        "stockType": "ok",
+        "stockText": "有货",
+        "stockQty": 15,
+        "coverUrl": null,
+        "description": "用于排队下单、跨库补偿与缓存验证。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 200,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-book-cache": "HIT",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "id": 455,
+        "title": "架构课程验证图书",
+        "author": "课程模拟作者",
+        "price": 80,
+        "category": "计算机",
+        "publisher": "课程模拟出版社",
+        "isbn": "9900000000005",
+        "format": "纸质书",
+        "stockType": "ok",
+        "stockText": "有货",
+        "stockQty": 15,
+        "coverUrl": null,
+        "description": "用于排队下单、跨库补偿与缓存验证。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 429,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "retry-after": "1",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:47 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "status": 429,
+        "message": "图书详情请求过于频繁，请稍后重试。"
+      }
+    }
+  ]
+}

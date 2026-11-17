@@ -35,6 +35,7 @@ function DashboardLayout({
   ];
 
   const adminItems = [
+    { key: "/admin/operations", icon: <BarChartOutlined />, label: "运行检查" },
     { key: "/contract", icon: <BookOutlined />, label: "接口设计" },
     { key: "/books", icon: <BookOutlined />, label: "书城浏览" },
     { key: "/admin/books", icon: <BookOutlined />, label: "书籍管理" },

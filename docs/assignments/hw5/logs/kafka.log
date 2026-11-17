@@ -1,0 +1,5 @@
+2026-11-06T09:16:39.408+08:00  INFO 19794 --- [ebook-backend] [omcat-handler-8] c.e.backend.architecture.OrderEvents     : [83a9e412-f568-4653-adf9-54025bcd8985] KAFKA_PRODUCED topic=order-events
+2026-11-06T09:16:39.434+08:00  INFO 19794 --- [ebook-backend] [        kafka-1] c.e.backend.architecture.OrderEvents     : [83a9e412-f568-4653-adf9-54025bcd8985] KAFKA_CONSUMED topic=order-events
+2026-11-06T09:16:42.375+08:00  INFO 19794 --- [ebook-backend] [mcat-handler-18] c.e.backend.architecture.OrderEvents     : [f6de6218-f1ab-47df-b51d-3af3711f95dd] KAFKA_PRODUCED topic=order-events
+2026-11-06T09:16:42.381+08:00  INFO 19794 --- [ebook-backend] [        kafka-1] c.e.backend.architecture.OrderEvents     : [f6de6218-f1ab-47df-b51d-3af3711f95dd] KAFKA_CONSUMED topic=order-events
+2026-11-06T09:16:43.951+08:00 ERROR 19794 --- [ebook-backend] [        kafka-1] c.e.backend.architecture.OrderEvents     : [f6de6218-f1ab-47df-b51d-3af3711f95dd] ORDER_FAILED 500 Internal Server Error: "{"requestId":"f6de6218-f1ab-47df-b51d-3af3711f95dd","message":"下单失败，Saga 已触发库存补偿"}"

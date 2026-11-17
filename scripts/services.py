@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""管理同一书城的三个服务，清理指定端口并等待真实 HTTP 就绪。
+"""管理同一书城的各个服务，清理指定端口并等待真实 HTTP 就绪。
 
 PID 的启动时间用于防止误用过期记录；新进程单独建立进程组，使 npm/Maven
 的子进程也能一起退出。端口清理仅作用于调用者明确选择的服务端口。
@@ -22,6 +22,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parent.parent
 LOGS = ROOT / ".logs"
 SERVICES = {
+    "orders": ("订单中心", 8081, "/health", "ebook-orders/run-local.sh", "orders"),
     "backend": ("书城后端", 8080, "/api/v1/runtime", "ebook-backend/run-local.sh", "bookstore"),
     "agent": ("Agent 服务", 8000, "/api/assistant/health", "ebook-agent/run-local.sh", "ai"),
     "frontend": ("React 前端", 5173, "/", "ebook-frontend/run-local.sh", "frontend"),
@@ -144,6 +145,8 @@ def main() -> int:
     parser.add_argument("services", nargs="*", choices=list(SERVICES))
     args = parser.parse_args()
     selected = [name for name in SERVICES if name in (args.services or SERVICES)]
+    if args.action != "status" and ("backend" in selected or (args.action == "start" and "orders" in selected)):
+        selected = [name for name in SERVICES if name in {*selected, "backend", "orders"}]
     LOGS.mkdir(exist_ok=True)
     if not shutil.which("lsof"):
         parser.error("需要 lsof（macOS 自带；Linux 请先安装 lsof）。")
@@ -154,26 +157,30 @@ def main() -> int:
                 label, port, _, _, _ = SERVICES[name]
                 pids = listeners(port)
                 print(f"{label}：{'运行中' if pids else '已停止'} http://127.0.0.1:{port}")
+            if shutil.which("docker"):
+                subprocess.run([sys.executable, str(ROOT / "scripts/infrastructure.py"), "status"], check=False)
             return 0
         if args.action == "stop":
             for name in reversed(selected):
                 stop_service(name)
             if "backend" in selected:
-                stop_database()
+                subprocess.run([sys.executable, str(ROOT / "scripts/infrastructure.py"), "stop"], check=True)
             return 0
         # 开始启动前清理所有选定端口，避免把旧实例的 HTTP 当成新服务已就绪。
         for name in reversed(selected):
             stop_service(name)
         launched = []
         try:
+            if "backend" in selected or "orders" in selected:
+                subprocess.run([sys.executable, str(ROOT / "scripts/infrastructure.py"), "start"], check=True)
             for name in selected:
                 launched.append(name)
                 start_service(name)
         except (KeyboardInterrupt, Exception):
             for name in reversed(launched):
                 stop_service(name)
-            if "backend" in launched:
-                stop_database()
+            if "backend" in launched or "orders" in launched:
+                subprocess.run([sys.executable, str(ROOT / "scripts/infrastructure.py"), "stop"], check=True)
             raise
     print("接口文档：http://127.0.0.1:8080/swagger-ui/index.html", flush=True)
     print("日志目录：" + str(LOGS), flush=True)

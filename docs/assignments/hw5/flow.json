@@ -1,0 +1,144 @@
+{
+  "accepted": {
+    "method": "POST",
+    "path": "/api/orders",
+    "status": 202,
+    "authorizationPresent": true,
+    "elapsedMs": 381,
+    "headers": {
+      "transfer-encoding": "chunked",
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "pragma": "no-cache",
+      "connection": "close",
+      "x-content-type-options": "nosniff",
+      "expires": "0",
+      "access-control-allow-origin": "http://127.0.0.1:5173",
+      "x-runtime-thread": "virtual-thread",
+      "x-xss-protection": "0",
+      "date": "Fri, 06 Nov 2026 01:16:39 GMT",
+      "content-type": "application/json",
+      "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+      "x-frame-options": "DENY"
+    },
+    "body": {
+      "status": "QUEUED",
+      "id": "83a9e412-f568-4653-adf9-54025bcd8985",
+      "acceptedAt": "2026-11-06T01:16:39.408697Z",
+      "streamUrl": "/api/orders/83a9e412-f568-4653-adf9-54025bcd8985/stream"
+    },
+    "requestBody": {
+      "items": [
+        {
+          "bookId": 455,
+          "qty": 1
+        }
+      ],
+      "simulateFailure": false
+    }
+  },
+  "stream": {
+    "method": "GET",
+    "path": "/api/orders/83a9e412-f568-4653-adf9-54025bcd8985/stream",
+    "status": 200,
+    "contentType": "text/event-stream",
+    "raw": "event:status\ndata:{\"id\":\"83a9e412-f568-4653-adf9-54025bcd8985\",\"userId\":1,\"status\":\"PROCESSING\",\"message\":\"正在处理库存和订单\",\"result\":null,\"createdAt\":\"2026-11-06T01:16:39.150+00:00\",\"updatedAt\":\"2026-11-06T01:16:39.423+00:00\"}\n\nevent:result\ndata:{\"id\":\"83a9e412-f568-4653-adf9-54025bcd8985\",\"userId\":1,\"status\":\"SUCCEEDED\",\"message\":\"下单成功\",\"result\":\"{\\\"id\\\": \\\"ORD-83a9e412-f568-4653-adf9-54025bcd8985\\\", \\\"items\\\": [{\\\"qty\\\": 1, \\\"isbn\\\": \\\"9900000000005\\\", \\\"title\\\": \\\"架构课程验证图书\\\", \\\"bookId\\\": 455, \\\"unitPrice\\\": 80}], \\\"status\\\": \\\"pending\\\", \\\"userId\\\": 1, \\\"username\\\": \\\"admin\\\", \\\"createdAt\\\": \\\"2026-11-06T09:16:41\\\", \\\"totalPrice\\\": 80}\",\"createdAt\":\"2026-11-06T01:16:39.150+00:00\",\"updatedAt\":\"2026-11-06T01:16:42.052+00:00\"}\n\n",
+    "events": [
+      {
+        "event": "status",
+        "elapsedMs": 20,
+        "data": {
+          "id": "83a9e412-f568-4653-adf9-54025bcd8985",
+          "userId": 1,
+          "status": "PROCESSING",
+          "message": "正在处理库存和订单",
+          "result": null,
+          "createdAt": "2026-11-06T01:16:39.150+00:00",
+          "updatedAt": "2026-11-06T01:16:39.423+00:00"
+        }
+      },
+      {
+        "event": "result",
+        "elapsedMs": 2577,
+        "data": {
+          "id": "83a9e412-f568-4653-adf9-54025bcd8985",
+          "userId": 1,
+          "status": "SUCCEEDED",
+          "message": "下单成功",
+          "result": "{\"id\": \"ORD-83a9e412-f568-4653-adf9-54025bcd8985\", \"items\": [{\"qty\": 1, \"isbn\": \"9900000000005\", \"title\": \"架构课程验证图书\", \"bookId\": 455, \"unitPrice\": 80}], \"status\": \"pending\", \"userId\": 1, \"username\": \"admin\", \"createdAt\": \"2026-11-06T09:16:41\", \"totalPrice\": 80}",
+          "createdAt": "2026-11-06T01:16:39.150+00:00",
+          "updatedAt": "2026-11-06T01:16:42.052+00:00"
+        }
+      }
+    ]
+  },
+  "proof": {
+    "method": "GET",
+    "path": "/api/admin/architecture/orders/83a9e412-f568-4653-adf9-54025bcd8985",
+    "status": 200,
+    "authorizationPresent": true,
+    "elapsedMs": 26,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "connection": "keep-alive",
+      "content-type": "application/json",
+      "date": "Fri, 06 Nov 2026 01:16:42 GMT",
+      "expires": "0",
+      "keep-alive": "timeout=60",
+      "pragma": "no-cache",
+      "transfer-encoding": "chunked",
+      "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "x-runtime-thread": "virtual-thread",
+      "x-xss-protection": "0"
+    },
+    "body": {
+      "inventory": {
+        "items": [
+          {
+            "qty": 1,
+            "isbn": "9900000000005",
+            "title": "架构课程验证图书",
+            "bookId": 455,
+            "unitPrice": 80,
+            "stockBefore": 16,
+            "stockAfter": 15
+          }
+        ],
+        "status": "CONFIRMED",
+        "database": "ebook_backend"
+      },
+      "job": {
+        "id": "83a9e412-f568-4653-adf9-54025bcd8985",
+        "userId": 1,
+        "status": "SUCCEEDED",
+        "message": "下单成功",
+        "result": "{\"id\": \"ORD-83a9e412-f568-4653-adf9-54025bcd8985\", \"items\": [{\"qty\": 1, \"isbn\": \"9900000000005\", \"title\": \"架构课程验证图书\", \"bookId\": 455, \"unitPrice\": 80}], \"status\": \"pending\", \"userId\": 1, \"username\": \"admin\", \"createdAt\": \"2026-11-06T09:16:41\", \"totalPrice\": 80}",
+        "createdAt": "2026-11-06T01:16:39.150+00:00",
+        "updatedAt": "2026-11-06T01:16:42.052+00:00"
+      },
+      "orders": [
+        {
+          "createdAt": "2026-11-06T09:16:41",
+          "id": "ORD-83a9e412-f568-4653-adf9-54025bcd8985",
+          "requestId": "83a9e412-f568-4653-adf9-54025bcd8985",
+          "username": "admin",
+          "userId": 1,
+          "totalPrice": 80,
+          "status": "pending",
+          "items": [
+            {
+              "qty": 1,
+              "isbn": "9900000000005",
+              "title": "架构课程验证图书",
+              "bookId": 455,
+              "unitPrice": 80,
+              "stockBefore": 16
+            }
+          ]
+        }
+      ],
+      "orderDatabase": "ebook_orders"
+    }
+  }
+}

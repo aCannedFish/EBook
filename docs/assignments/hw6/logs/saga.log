@@ -1,0 +1,7 @@
+2026-11-06T09:16:41.989+08:00  INFO 19492 --- [ebook-orders] [omcat-handler-2] com.ebook.orders.SagaOrders              : [83a9e412-f568-4653-adf9-54025bcd8985] RESERVE_OK RPC=http://127.0.0.1:8080 database=ebook_backend
+2026-11-06T09:16:42.002+08:00  INFO 19492 --- [ebook-orders] [omcat-handler-2] com.ebook.orders.OrderStore              : [83a9e412-f568-4653-adf9-54025bcd8985] ORDER_INSERT database=ebook_orders total=80
+2026-11-06T09:16:42.038+08:00  INFO 19492 --- [ebook-orders] [hread #1 - saga] com.ebook.orders.SagaOrders              : [83a9e412-f568-4653-adf9-54025bcd8985] COMPLETE_OK order and inventory committed
+2026-11-06T09:16:43.928+08:00  INFO 19492 --- [ebook-orders] [omcat-handler-5] com.ebook.orders.SagaOrders              : [f6de6218-f1ab-47df-b51d-3af3711f95dd] RESERVE_OK RPC=http://127.0.0.1:8080 database=ebook_backend
+2026-11-06T09:16:43.934+08:00  INFO 19492 --- [ebook-orders] [omcat-handler-5] com.ebook.orders.OrderStore              : [f6de6218-f1ab-47df-b51d-3af3711f95dd] ORDER_INSERT database=ebook_orders total=80
+2026-11-06T09:16:43.934+08:00 ERROR 19492 --- [ebook-orders] [omcat-handler-5] com.ebook.orders.OrderStore              : [f6de6218-f1ab-47df-b51d-3af3711f95dd] SIMULATED RuntimeException after order insert; local transaction rolls back
+2026-11-06T09:16:43.966+08:00  INFO 19492 --- [ebook-orders] [hread #1 - saga] com.ebook.orders.SagaOrders              : [f6de6218-f1ab-47df-b51d-3af3711f95dd] COMPENSATE_OK inventory restored

@@ -7,11 +7,12 @@ for argument in "$@"; do
   case "$argument" in
     --frontend) services+=(frontend) ;;
     --backend|--bookstore) services+=(backend) ;;
+    --orders) services+=(orders) ;;
     --agent|--assistant|--guide) services+=(agent) ;;
-    *) echo "用法：./stop-all.sh [--frontend|--backend|--agent]"; exit 1 ;;
+    *) echo "用法：./stop-all.sh [--frontend|--backend|--orders|--agent]"; exit 1 ;;
   esac
 done
 if [[ ${#services[@]} -eq 0 ]]; then
-  services=(backend agent frontend)
+  services=(orders backend agent frontend)
 fi
 exec python3 "$ROOT_DIR/scripts/services.py" stop "${services[@]}"

@@ -1,12 +1,12 @@
 import { authHeaders, notifyUnauthorized, saveToken } from "./auth";
 
-const API_BASE_URL =
+export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ??
   (import.meta.env.DEV ? "" : "http://localhost:8080");
 
-async function request(path, options = {}) {
+export async function request(path, options = {}) {
   // 登录与注册使用账号凭证，不附带上一次会话的 Token。
-  const { authenticated = true, ...fetchOptions } = options;
+  const { authenticated = true, withResponse = false, ...fetchOptions } = options;
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
@@ -49,7 +49,8 @@ async function request(path, options = {}) {
     return null;
   }
 
-  return response.json();
+  const body = await response.json();
+  return withResponse ? { httpStatus: response.status, body } : body;
 }
 
 function buildQuery(params) {
@@ -163,8 +164,9 @@ export function removeCartItem(userId, bookId) {
 }
 
 export function checkoutCart(userId) {
-  return request(`/api/v1/cart/${encodeURIComponent(userId)}/checkout`, {
-    method: "POST"
+  return request("/api/orders", {
+    method: "POST",
+    body: JSON.stringify({ fromCart: true })
   });
 }
 

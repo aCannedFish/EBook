@@ -1,0 +1,198 @@
+{
+  "before": {
+    "method": "GET",
+    "path": "/api/admin/architecture",
+    "status": 200,
+    "authorizationPresent": true,
+    "elapsedMs": 9,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "connection": "keep-alive",
+      "content-type": "application/json",
+      "date": "Fri, 06 Nov 2026 01:16:44 GMT",
+      "expires": "0",
+      "keep-alive": "timeout=60",
+      "pragma": "no-cache",
+      "transfer-encoding": "chunked",
+      "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "x-runtime-thread": "virtual-thread",
+      "x-xss-protection": "0"
+    },
+    "body": {
+      "topic": "order-events",
+      "orderDatabase": "ebook_orders",
+      "inventoryDatabase": "ebook_backend",
+      "cache": {
+        "enabled": true,
+        "databaseLoads": 0,
+        "nullTtlSeconds": 30,
+        "hits": 0,
+        "nullHits": 0
+      },
+      "limiter": {
+        "qps": 5,
+        "component": "Sentinel",
+        "resource": "book-detail",
+        "enabled": true
+      }
+    }
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 200,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-book-cache": "MISS",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:45 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "id": 455,
+        "title": "架构课程验证图书",
+        "author": "课程模拟作者",
+        "price": 80,
+        "category": "计算机",
+        "publisher": "课程模拟出版社",
+        "isbn": "9900000000005",
+        "format": "纸质书",
+        "stockType": "ok",
+        "stockText": "有货",
+        "stockQty": 15,
+        "coverUrl": null,
+        "description": "用于排队下单、跨库补偿与缓存验证。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/455",
+      "status": 200,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "x-book-cache": "HIT",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:45 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "id": 455,
+        "title": "架构课程验证图书",
+        "author": "课程模拟作者",
+        "price": 80,
+        "category": "计算机",
+        "publisher": "课程模拟出版社",
+        "isbn": "9900000000005",
+        "format": "纸质书",
+        "stockType": "ok",
+        "stockText": "有货",
+        "stockQty": 15,
+        "coverUrl": null,
+        "description": "用于排队下单、跨库补偿与缓存验证。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/999999999",
+      "status": 404,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:45 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "message": "book not found: 999999999"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/books/999999999",
+      "status": 404,
+      "headers": {
+        "transfer-encoding": "chunked",
+        "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+        "pragma": "no-cache",
+        "connection": "close",
+        "x-content-type-options": "nosniff",
+        "expires": "0",
+        "x-runtime-thread": "virtual-thread",
+        "x-xss-protection": "0",
+        "date": "Fri, 06 Nov 2026 01:16:45 GMT",
+        "content-type": "application/json",
+        "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "x-frame-options": "DENY"
+      },
+      "body": {
+        "message": "book not found: 999999999 (cached null)"
+      }
+    }
+  ],
+  "after": {
+    "method": "GET",
+    "path": "/api/admin/architecture",
+    "status": 200,
+    "authorizationPresent": true,
+    "elapsedMs": 17,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "connection": "keep-alive",
+      "content-type": "application/json",
+      "date": "Fri, 06 Nov 2026 01:16:45 GMT",
+      "expires": "0",
+      "keep-alive": "timeout=60",
+      "pragma": "no-cache",
+      "transfer-encoding": "chunked",
+      "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "x-runtime-thread": "virtual-thread",
+      "x-xss-protection": "0"
+    },
+    "body": {
+      "topic": "order-events",
+      "orderDatabase": "ebook_orders",
+      "inventoryDatabase": "ebook_backend",
+      "cache": {
+        "enabled": true,
+        "databaseLoads": 2,
+        "nullTtlSeconds": 30,
+        "hits": 1,
+        "nullHits": 1
+      },
+      "limiter": {
+        "qps": 5,
+        "component": "Sentinel",
+        "resource": "book-detail",
+        "enabled": true
+      }
+    }
+  }
+}
