@@ -1,20 +1,26 @@
-import { Col, Row, Space, Tag, Typography, Alert } from "antd";
+import { Col, Row, Select, Space, Tag, Typography, Alert } from "antd";
 import { useEffect, useMemo, useState } from "react";
 import BookCard from "../components/BookCard";
-import { redirect, useActionData, useLoaderData } from "react-router-dom";
-import { addToCart, ensureBooksLoaded, setPageSearch } from "../data/appStore";
+import { redirect, useActionData, useLoaderData, useSearchParams } from "react-router-dom";
+import { addToCart, ensureBooksLoaded, loadCatalogBooks, setPageSearch } from "../data/appStore";
 import { requireAuthSnapshot } from "../routes/authRouteHandlers";
 import { getApiErrorMessage } from "../utils/apiError";
 import { buildBookEntry, normalize } from "../utils/bookSearch";
 
-export async function booksLoader() {
-  const snapshot = requireAuthSnapshot();
-  await ensureBooksLoaded();
-  const latestSnapshot = requireAuthSnapshot();
-  return {
-    books: latestSnapshot.books,
-    search: snapshot.searchByPage.books
-  };
+const SORT_OPTIONS = [
+  { value: "title", label: "书名拼音" },
+  { value: "price-asc", label: "价格从低到高" },
+  { value: "price-desc", label: "价格从高到低" },
+  { value: "category-price", label: "按分类，同类低价优先" }
+];
+
+/** 从网址读取排序方式，浏览器后退或刷新时能回到同一顺序。 */
+export async function booksLoader({ request }) {
+  requireAuthSnapshot();
+  const requested = new URL(request.url).searchParams.get("sort");
+  const sort = SORT_OPTIONS.find((option) => option.value === requested)?.value || "title";
+  const books = await loadCatalogBooks(sort);
+  return { books, sort, search: requireAuthSnapshot().searchByPage.books };
 }
 
 export async function booksAction({ request }) {
@@ -52,8 +58,10 @@ const ALPHABET = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "#"];
 function BooksPage({
   books,
   search,
+  sort,
   actionError
 }) {
+  const [, setSearchParams] = useSearchParams();
   const [category, setCategory] = useState("");
 
   // 分类集合完全由当前书目生成：管理员新增一个分类后，这里会自动多一个标签。
@@ -97,10 +105,26 @@ function BooksPage({
     }
   }, [letter, letterCounts]);
 
-  const filteredBooks = filteredByText
-    .filter((entry) => !letter || entry.initial === letter)
-    .sort((left, right) => left.sortKey.localeCompare(right.sortKey))
-    .map((entry) => entry.book);
+  // 价格和分类已由数据库在分页前排好。拼音顺序使用本页生成的书名拼音。
+  const filteredBooks = useMemo(() => {
+    const matches = filteredByText.filter((entry) => !letter || entry.initial === letter);
+    if (sort === "title") {
+      matches.sort((left, right) => left.sortKey.localeCompare(right.sortKey));
+    }
+    return matches.map((entry) => entry.book);
+  }, [filteredByText, letter, sort]);
+
+  /** 只改网址中的排序参数，保留当前搜索和分类筛选。 */
+  function changeSort(value) {
+    setSearchParams((params) => {
+      if (value === "title") {
+        params.delete("sort");
+      } else {
+        params.set("sort", value);
+      }
+      return params;
+    });
+  }
 
   // 共享壳层（DashboardLayout）已经上移到受保护父路由，
   // 当前页面只保留内容主体。
@@ -111,8 +135,17 @@ function BooksPage({
           {/* 使用 Ant Design Typography 统一标题层级语义。 */}
           <Typography.Title level={3} className="page__title">书籍列表</Typography.Title>
         </div>
-        {/* 使用 Ant Design Tag 展示数量摘要，替代手写状态徽标。 */}
-        <Tag color="blue" aria-label="提示">共 {filteredBooks.length} 本</Tag>
+        <Space wrap>
+          <label htmlFor="catalog-sort">排序</label>
+          <Select
+            id="catalog-sort"
+            style={{ width: 180 }}
+            value={sort}
+            options={SORT_OPTIONS}
+            onChange={changeSort}
+          />
+          <Tag color="blue">共 {filteredBooks.length} 本</Tag>
+        </Space>
       </header>
 
       {actionError ? (
@@ -181,6 +214,7 @@ export function BooksRoute() {
     <BooksPage
       books={data.books}
       search={data.search}
+      sort={data.sort}
       actionError={actionError}
     />
   );

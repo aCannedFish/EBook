@@ -22,17 +22,20 @@ public class DistributedOrderService implements OrderService {
     private final OrderCenterClient center;
     private final UserRepository users;
 
+    /** 注入订单 RPC 客户端和书城用户仓库，沿用原 OrderService 接口。 */
     public DistributedOrderService(OrderCenterClient center, UserRepository users) {
         this.center = center;
         this.users = users;
     }
 
+    /** 从订单中心读取指定用户的订单，再应用日期和书名筛选。 */
     @Override
     public List<OrderResponse> getOrders(
             Long userId, LocalDateTime from, LocalDateTime to, String title) {
         return filter(center.list(userId), from, to, title);
     }
 
+    /** 核验管理员后读取订单中心的全部订单，再按界面条件过滤。 */
     @Override
     public List<OrderResponse> getAllOrdersForAdmin(
             Long operatorId, LocalDateTime from, LocalDateTime to, String title) {
@@ -40,11 +43,13 @@ public class DistributedOrderService implements OrderService {
         return filter(center.list(null), from, to, title);
     }
 
+    /** 将订单所有者、订单号与目标状态交给订单中心更新。 */
     @Override
     public OrderResponse updateStatus(Long userId, String orderNo, String status) {
         return center.update(userId, orderNo, status);
     }
 
+    /** 将旧结算接口的购物车行转换为订单命令，生成新请求编号并同步调用订单中心。 */
     @Override
     public List<OrderResponse> createOrders(Long userId, List<CartItem> items) {
         String username = users.findById(userId).orElseThrow().getUsername();
@@ -63,6 +68,7 @@ public class DistributedOrderService implements OrderService {
                                 false)));
     }
 
+    /** 按订单创建时间和成交书名快照筛选，保留订单中心的时间倒序。 */
     private List<OrderResponse> filter(
             List<OrderResponse> orders, LocalDateTime from, LocalDateTime to, String title) {
         String keyword = title == null ? "" : title.toLowerCase();

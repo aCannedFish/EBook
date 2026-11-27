@@ -13,7 +13,12 @@ public interface BookService {
 
     List<BookResponse> listAll();
 
-    BookPageResponse search(int page, int size, String category, String keyword, String isbn);
+    /** 原有调用按图书编号分页。 */
+    default BookPageResponse search(int page, int size, String category, String keyword, String isbn) {
+        return search(page, size, category, keyword, isbn, "id");
+    }
+
+    BookPageResponse search(int page, int size, String category, String keyword, String isbn, String sort);
 
     BookResponse updateStock(Long operatorId, Long id, int stockQty);
 

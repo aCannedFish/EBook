@@ -40,6 +40,7 @@ public class BookController {
     private final BookCache cache;
     private final BookLimiter limiter;
 
+    /** 注入书目服务、当前用户、详情缓存和限流器，让读写接口共用实际库存。 */
     public BookController(
             BookService books, CurrentUser currentUser, BookCache cache, BookLimiter limiter) {
         this.books = books;
@@ -48,20 +49,24 @@ public class BookController {
         this.limiter = limiter;
     }
 
+    /** 查询书目时先筛选和排序，再取指定页。未指定 sort 时沿用图书编号顺序。 */
     @GetMapping
     public BookPageResponse list(
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String isbn) {
-        return books.search(page, size, category, keyword, isbn);
+            @RequestParam(required = false) String isbn,
+            @RequestParam(defaultValue = "id") String sort) {
+        return books.search(page, size, category, keyword, isbn, sort);
     }
 
+    /** 先申请 book-detail 的 QPS 配额，再查询 Redis 或 MySQL，把命中来源放入响应头。 */
     @GetMapping("/{id}")
     public ResponseEntity<BookResponse> detail(@PathVariable Long id) {
         Entry entry = null;
         try {
+            // 所有详情请求先计入同一流控资源，缓存命中也占用配额。
             entry = limiter.enter();
             BookCache.Read read = cache.read(id, () -> books.getById(id));
             return ResponseEntity.ok().header("X-Book-Cache", read.source()).body(read.book());
@@ -74,24 +79,28 @@ public class BookController {
         }
     }
 
+    /** 校验管理员身份，创建图书并以 201 和 Location 返回新资源。 */
     @PostMapping
     public ResponseEntity<BookResponse> create(@Valid @RequestBody BookUpsertRequest request) {
         BookResponse created = books.create(currentUser.adminId(null), request);
         return ResponseEntity.created(URI.create("/api/v1/books/" + created.getId())).body(created);
     }
 
+    /** 校验管理员身份，按路径 id 更新整本图书资料。 */
     @PutMapping("/{id}")
     public BookResponse update(
             @PathVariable Long id, @Valid @RequestBody BookUpsertRequest request) {
         return books.update(currentUser.adminId(null), id, request);
     }
 
+    /** 使用管理员身份和请求体中的 stockQty 更新指定书目的库存。 */
     @PatchMapping("/{id}/stock")
     public BookResponse stock(
             @PathVariable Long id, @Valid @RequestBody StockUpdateRequest request) {
         return books.updateStock(currentUser.adminId(null), id, request.stockQty());
     }
 
+    /** 删除管理员指定的图书，成功后返回无正文的 204。 */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         books.delete(currentUser.adminId(null), id);

@@ -18,10 +18,12 @@ import java.security.MessageDigest;
 public class InternalAuthFilter extends OncePerRequestFilter {
     private final byte[] expected;
 
+    /** 将配置的服务凭证编码为字节，用于校验内部调用。 */
     public InternalAuthFilter(@Value("${app.internal.key}") String key) {
         expected = key.getBytes(StandardCharsets.UTF_8);
     }
 
+    /** 对 /internal/ 路径检查服务请求头，凭证错误时返回 403，健康检查可直接通过。 */
     @Override
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain chain)

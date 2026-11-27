@@ -30,6 +30,7 @@ public class ArchitectureController {
     private final OrderCenterClient orders;
     private final OrderEvents events;
 
+    /** 注入运行检查所需的库存、订单、缓存和数据库查询组件。 */
     public ArchitectureController(
             CurrentUser identity,
             BookCache cache,
@@ -47,6 +48,7 @@ public class ArchitectureController {
         this.events = events;
     }
 
+    /** 校验管理员身份，返回缓存计数、详情限流配置和业务库名称。 */
     @GetMapping
     public Map<String, Object> state() {
         identity.adminId(null);
@@ -63,6 +65,7 @@ public class ArchitectureController {
                 "ebook_orders");
     }
 
+    /** 删除指定图书的 Redis 详情键，用于从冷缓存开始重复演示。 */
     @DeleteMapping("/cache/{id}")
     public ResponseEntity<Void> invalidate(@PathVariable Long id) {
         identity.adminId(null);
@@ -70,6 +73,7 @@ public class ArchitectureController {
         return ResponseEntity.noContent().build();
     }
 
+    /** 以排队编号关联任务行、库存预留及订单库记录，供正常和异常流程对比。 */
     @GetMapping("/orders/{id}")
     public Map<String, Object> order(@PathVariable String id) {
         identity.adminId(null);
@@ -84,6 +88,7 @@ public class ArchitectureController {
                 orders.byRequest(id));
     }
 
+    /** 顺序执行测试库建表和造数脚本，更新统计信息，返回真实行数、执行计划和查询结果。 */
     @PostMapping("/benchmark")
     public synchronized Map<String, Object> benchmark() throws Exception {
         identity.adminId(null);
@@ -96,6 +101,7 @@ public class ArchitectureController {
                 }
             }
         }
+        // 造数后更新优化器统计信息；下方对同一条 SELECT 分别取计划和实际结果。
         db.queryForList("ANALYZE TABLE ebook_benchmark.books");
         String query =
                 "SELECT id, category, price FROM ebook_benchmark.books WHERE category='计算机' AND"

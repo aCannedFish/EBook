@@ -14,6 +14,7 @@ import {
 import { requireAdminSnapshot, requireAuthSnapshot } from "../routes/authRouteHandlers";
 import { formatDateTime } from "../utils/format";
 
+/** 按当前用户身份加载个人订单，携带当前日期与书名筛选条件。 */
 export async function ordersLoader() {
   requireAuthSnapshot();
   await ensureBooksLoaded();
@@ -28,6 +29,7 @@ export async function ordersLoader() {
   };
 }
 
+/** 核验管理员身份后加载全站订单，并打开用户列。 */
 export async function adminOrdersLoader() {
   requireAdminSnapshot();
   await ensureBooksLoaded();
@@ -42,6 +44,7 @@ export async function adminOrdersLoader() {
   };
 }
 
+/** 读取表单 intent，分发订单状态更新、再次购买或筛选条件变更。 */
 async function handleOrdersAction(request, pageKey) {
   requireAuthSnapshot();
   const formData = await request.formData();
@@ -85,10 +88,12 @@ async function handleOrdersAction(request, pageKey) {
   return null;
 }
 
+/** 将个人订单页表单交给共用处理函数，使用个人页面的搜索状态。 */
 export async function ordersAction({ request }) {
   return handleOrdersAction(request, "orders");
 }
 
+/** 将管理页表单传入共用处理函数，保留全站订单视图。 */
 export async function adminOrdersAction({ request }) {
   return handleOrdersAction(request, "adminOrders");
 }
@@ -116,6 +121,7 @@ function OrdersPage({
     .map((order) => {
       const items = (order.items || [])
         .map((item) => {
+          // 订单保存的书名和 ISBN 优先用于展示，使改名后的历史订单仍可识别。
           const current = books.find((entry) => entry.id === item.bookId);
           const book = item.title ? { ...current, title: item.title, isbn: item.isbn } : current;
           if (!book) {
@@ -275,6 +281,7 @@ function OrdersPage({
   );
 }
 
+/** 将个人订单的操作与筛选提交给路由 action。 */
 export function OrdersRoute() {
   const data = useLoaderData();
   const submit = useSubmit();
@@ -301,6 +308,7 @@ export function OrdersRoute() {
   );
 }
 
+/** 将管理员操作提交到管理路由，更新状态时携带所属用户编号。 */
 export function AdminOrdersRoute() {
   const data = useLoaderData();
   const submit = useSubmit();

@@ -3,24 +3,45 @@
 from pathlib import Path
 import argparse
 import subprocess
+import shutil
+import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
 MYSQL = "ebook-mysql-integrated"
 
 
+def docker_ready():
+    """检查 Docker 后台是否可连接，供启动预检和停止操作使用。"""
+    if not shutil.which("docker"):
+        return False
+    try:
+        result = subprocess.run(["docker", "info"], capture_output=True, timeout=10)
+        return result.returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+
+
+def require_docker():
+    """启动前确认容器运行环境可用，避免先关闭现有应用再发现依赖未就绪。"""
+    if not docker_ready():
+        raise RuntimeError("无法连接 Docker 后台。请打开 Docker Desktop，等待引擎就绪后重试。")
+
+
 def run(arguments, **options):
+    """运行一条中间件命令，非零退出码由入口统一报告。"""
     return subprocess.run(arguments, check=True, text=True, **options)
 
 
 def mysql(sql):
+    """通过标准输入将 SQL 送入项目的 MySQL 容器，返回无表头的查询结果。"""
     return run(["docker", "exec", "-i", MYSQL, "mysql", "-uroot", "-proot",
                 "--default-character-set=utf8mb4", "-N", "-s"], input=sql, capture_output=True).stdout
 
 
 def start():
     """先初始化空业务库，再创建订单库和消息状态表，最后等待中间件健康检查。"""
-    run(["docker", "info"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    require_docker()
     exists = subprocess.run(["docker", "inspect", MYSQL], capture_output=True).returncode == 0
     if not exists:
         run(["docker", "run", "-d", "--name", MYSQL, "-e", "MYSQL_ROOT_PASSWORD=root",
@@ -52,12 +73,16 @@ def start():
 
 def stop():
     """停止本项目的中间件；保留业务库、订单库和缓存持久化数据。"""
+    if not docker_ready():
+        print("Docker 后台不可连接，已跳过容器停止；容器状态暂时无法确认，数据未删除。", flush=True)
+        return
     run(["docker", "compose", "-f", str(ROOT / "infrastructure/compose.yaml"), "stop"])
     run(["docker", "stop", MYSQL], stdout=subprocess.DEVNULL)
     print("MySQL、Kafka、Redis 已停止，数据保留。", flush=True)
 
 
 def main():
+    """按 start、stop 或 status 调用对应操作，在查询状态前检查 Docker 是否可达。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["start", "stop", "status"])
     action = parser.parse_args().action
@@ -66,8 +91,16 @@ def main():
     elif action == "stop":
         stop()
     else:
-        run(["docker", "ps", "-a", "--filter", "name=ebook-", "--format", "{{.Names}} {{.Status}} {{.Ports}}"])
+        if docker_ready():
+            run(["docker", "ps", "-a", "--filter", "name=ebook-", "--format", "{{.Names}} {{.Status}} {{.Ports}}"])
+        else:
+            print("Docker 后台不可连接，容器状态暂时无法确认。")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        message = str(error) if isinstance(error, RuntimeError) else "中间件操作失败，请检查 Docker 状态和上方错误信息。"
+        print(message, file=sys.stderr)
+        sys.exit(1)

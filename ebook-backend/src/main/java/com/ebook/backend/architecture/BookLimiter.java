@@ -17,6 +17,7 @@ import java.util.Map;
 @Component
 public class BookLimiter {
     public static class Limited extends RuntimeException {
+        /** 构造详情接口的流控异常，交给 HTTP 异常处理器返回 429。 */
         public Limited() {
             super("图书详情请求过于频繁，请稍后重试。");
         }
@@ -26,6 +27,7 @@ public class BookLimiter {
     private final boolean enabled;
     private final double qps;
 
+    /** 根据 enabled 与 qps 加载 book-detail 的 Sentinel 流量规则，所有书号共享资源名。 */
     public BookLimiter(
             @Value("${app.rate-limit.enabled:true}") boolean enabled,
             @Value("${app.rate-limit.qps:5}") double qps) {
@@ -39,10 +41,12 @@ public class BookLimiter {
         }
     }
 
+    /** 为一次详情请求申请 Sentinel 准入，返回的 Entry 由请求结束处释放。 */
     public Entry enter() throws BlockException {
         return enabled ? SphU.entry(RESOURCE) : null;
     }
 
+    /** 读取当前实例配置供运维页面显示组件、资源、阈值与启用状态。 */
     public Map<String, Object> rule() {
         return Map.of(
                 "component", "Sentinel", "resource", RESOURCE, "qps", qps, "enabled", enabled);

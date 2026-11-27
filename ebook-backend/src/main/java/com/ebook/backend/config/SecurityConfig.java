@@ -16,20 +16,29 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /** 沿用课程示例的 SecurityFilterChain，在原书城中接入 JWT 和无状态会话策略。 */
 @Configuration
 public class SecurityConfig {
+    /** 在一次 Servlet 请求的多次分派之间传递身份，生命周期随该请求结束。 */
+    @Bean
+    public RequestAttributeSecurityContextRepository requestSecurityContext() {
+        return new RequestAttributeSecurityContextRepository();
+    }
+
     @Bean
     public SecurityFilterChain bookstoreSecurity(HttpSecurity http, JwtAuthenticationFilter jwt,
-                                                  ObjectMapper mapper) throws Exception {
+                                                  ObjectMapper mapper,
+                                                  RequestAttributeSecurityContextRepository contexts) throws Exception {
         http.csrf(csrf -> csrf.disable())
                 .cors(cors -> {})
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
                 .logout(logout -> logout.disable())
                 .requestCache(cache -> cache.disable())
+                .securityContext(security -> security.securityContextRepository(contexts))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()

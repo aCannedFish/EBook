@@ -187,6 +187,22 @@ export async function ensureBooksLoaded(force = false) {
   return state.books;
 }
 
+let lastCatalogView;
+
+/** 书城可单独选择排序。输入搜索词时复用同一份书目，库存或书目更新后重新查询。 */
+export async function loadCatalogBooks(sort) {
+  if (sort === "title") {
+    return ensureBooksLoaded();
+  }
+  const source = state.books;
+  if (lastCatalogView?.source === source && lastCatalogView.sort === sort) {
+    return lastCatalogView.books;
+  }
+  const books = (await fetchBooks(sort)).map(normalizeBook);
+  lastCatalogView = { source, sort, books };
+  return books;
+}
+
 export async function ensureCartLoaded(force = false) {
   if (cartLoaded && !force) {
     return state.cartItems;
@@ -207,6 +223,7 @@ export async function ensureCartLoaded(force = false) {
   return state.cartItems;
 }
 
+/** 按用户角色和筛选条件读取订单，把成交快照保留在明细中供列表展示。 */
 export async function ensureOrdersLoaded(force = false, { adminView = false, filters = state.orderFilters } = {}) {
   if (ordersLoaded && !force) {
     return state.orders;
@@ -487,11 +504,7 @@ export async function removeCartItem(bookId) {
   cartLoaded = true;
 }
 
-// 结算逻辑：
-// 1) 找出当前选中购物车条目；
-// 2) 转换成订单结构（补齐价格，生成订单号）；
-// 3) 新订单插入到列表前面；
-// 4) 已结算条目从购物车移除。
+/** 提交当前用户勾选的图书，返回排队编号，供结算进度页订阅处理结果。 */
 export async function checkoutSelected() {
   if (!state.user.id) {
     return;

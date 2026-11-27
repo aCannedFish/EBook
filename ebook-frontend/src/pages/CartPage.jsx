@@ -17,6 +17,7 @@ import { requireAuthSnapshot } from "../routes/authRouteHandlers";
 import { getApiErrorMessage } from "../utils/apiError";
 import { maxPurchasableQty, validateCheckoutSelection } from "../utils/stock";
 
+/** 加载当前用户的购物车与书目，将勾选状态和书目数据交给结算页。 */
 export async function cartLoader() {
   requireAuthSnapshot();
   await ensureBooksLoaded();
@@ -29,6 +30,7 @@ export async function cartLoader() {
   };
 }
 
+/** 读取表单 intent，分发勾选、数量及结算操作，成功受理后跳转到对应的排队编号。 */
 export async function cartAction({ request }) {
   requireAuthSnapshot();
   const formData = await request.formData();
@@ -135,6 +137,7 @@ function CartPage({
   const allSelected = rows.length > 0 && selectedRows.length === rows.length;
   const subtotal = selectedRows.reduce((sum, row) => sum + row.subtotal, 0);
 
+  /** 取书目允许购买的上限，生成数量下拉框的可选项。 */
   const qtyOptionsForRow = (row) => {
     const maxQty = maxPurchasableQty(row.book);
     return Array.from({ length: maxQty }, (_, index) => {
@@ -280,6 +283,7 @@ function CartPage({
   );
 }
 
+/** 将页面操作绑定到购物车路由 action，并把服务端校验错误传回表单。 */
 export function CartRoute() {
   const data = useLoaderData();
   const actionData = useActionData();

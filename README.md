@@ -1,6 +1,6 @@
 # EBook 书城
 
-作业1至8均集成在同一个 EBook 书城中。React 页面访问 Spring Boot 的图书、购物车、订单和用户接口；一个 Python 客服助手通过当前用户的 JWT 读取同一份书目与库存，并在同一对话中处理库存、比价、荐书和门店政策。购物车结算接入 Kafka 排队、订单中心的 Saga 与 SSE 进度，图书详情接入 Redis 和 Sentinel。
+作业1至8均集成在同一个 EBook 书城中。React 页面访问 Spring Boot 的图书、购物车、订单和用户接口；一个 Python 客服助手通过当前用户的 JWT 读取同一份书目与库存，并在同一对话中处理库存、比价、荐书和门店政策。购物车结算后，Kafka 接收订单，订单中心请书城扣库存，再保存订单，书城处理完会主动把结果发给页面。查书时 Redis 暂存近期读过的资料，Sentinel 限制每秒进入详情接口的请求数。
 
 ## 启停
 
@@ -12,7 +12,7 @@
 ./stop-all.sh
 ```
 
-默认启动前端、书城后端、订单中心和 Agent，同时准备本项目的 MySQL、Kafka、Redis。启动前清理选定服务端口，等待 HTTP 与中间件健康检查通过后显示地址；启动失败会回收本次进程。日志保存在 `.logs/`。
+默认启动前端、书城后端、订单中心和 Agent，同时准备本项目的 MySQL、Kafka、Redis。启动前清理选定服务端口，等待 HTTP 与中间件健康检查通过后显示地址；启动失败会回收本次进程。各服务的运行日志保存在 `.logs/*-server.log`，在对应服务启动时清空，从本次启动重新记录。
 
 | 服务 | 地址 | 端口 |
 |---|---|---|
@@ -57,9 +57,9 @@
 | 3 | `ebook-agent/backend/assistant/`、`backend/guide/`、`data/policy.txt` | `/assistant` |
 | 4 | `ebook-backend` 中 JWT 过滤器、安全配置和虚拟线程配置 | 书城业务接口及 Swagger UI |
 | 5 | `architecture/OrderEvents`、Kafka、Spring SseEmitter | 购物车结算及 `/checkout/{id}` |
-| 6 | `ebook-orders/` 的 Camel Saga、原书城库存 RPC | 同一条下单链路 |
+| 6 | `ebook-orders/` 先请书城扣库存，再写订单。写入失败时，请书城把这笔库存加回去（Camel Saga） | 购物车结算、管理员“运行检查” |
 | 7 | `architecture/BookCache`、`BookLimiter` | `/api/v1/books/{id}` |
-| 8 | 订单快照、复合索引和10万条模拟数据脚本 | 管理员 `/admin/operations` |
+| 8 | 保存成交时的商品资料，在 10 万条测试书目上验证分类和价格索引 | 管理员 `/admin/operations` |
 
 助手页面为 `/assistant`，左侧可以新建会话或打开历史会话。会话按登录用户保存在服务端，切页、刷新和重新登录后都可以继续；不同用户不能读取彼此的会话。页面通过 `/api/assistant/sessions` 管理会话，通过 `/{id}/messages` 提交问题，通过 `/{id}/events` 接收实时进度。`/api/assistant/chat` 保留为一次性同步问答接口。
 
@@ -67,13 +67,15 @@
 
 客服会话数据库默认为 `.local-data/assistant/sessions.sqlite3`，重启服务会保留。可通过 `ASSISTANT_SESSION_DB` 设置其他持久化路径。数据库不进入 Git 或课程源码包；服务重启前未完成的回复会标记中断，已保存的消息与步骤仍可查看。
 
-书目接口使用 `/api/v1/books`：GET 支持 `page=0`、`size=20`、`category`、`keyword`、`isbn`；GET `/{id}` 查询详情；管理员 POST 创建返回 201 和 Location，PATCH `/{id}/stock` 更新库存。购物车保留原有接口，订单与统计通过订单中心读取同一订单库。
+书城“书籍列表”的排序框可选书名拼音、价格从低到高、价格从高到低，或先按分类、同类书按低价优先排列。后面三种顺序由 MySQL 在分页前计算，同价的图书以编号确定先后。关键词、分类和首字母筛选可与排序一起使用。
 
-购物车调用 `POST /api/orders` 后收到202与排队编号，通过 `GET /api/orders/{id}/stream` 接收处理结果。Kafka Topic 为 `order-events`。订单中心在 Camel Saga 中先调用库存预留 RPC，再在 `ebook_orders` 写入订单；第二步抛出异常时，框架调用补偿路由恢复 `ebook_backend.books`。库存预留和订单写入均按请求编号去重。原订单列表和统计接口已改为读取订单中心，商品名称、ISBN与成交单价使用下单快照。
+书目接口使用 `/api/v1/books`：GET 支持 `page=0`、`size=20`、`category`、`keyword`、`isbn` 和可选的 `sort`（默认 `id`，也支持 `price-asc`、`price-desc`、`category-price`）；GET `/{id}` 查询详情；管理员 POST 创建返回 201 和 Location，PATCH `/{id}/stock` 更新库存。购物车保留原有接口，订单与统计通过订单中心读取同一订单库。
 
-图书详情先读 Redis，未命中查库并缓存5分钟，不存在的书号缓存空值30秒。图书和库存更新在数据库提交后删除缓存。Sentinel 对详情设置5 QPS，超出返回429和 `Retry-After: 1`。
+购物车调用 `POST /api/orders` 提交订单后，书城收到 Kafka 的确认，返回 HTTP 202 和排队编号。后台从 Kafka 的 `order-events` 主题取出订单，浏览器通过 `GET /api/orders/{id}/stream` 等候处理结果（SSE）。订单中心用 Camel Saga 安排下单顺序，先让书城扣除购买数量，再把订单存入 `ebook_orders`。如果第二步失败，订单库撤销刚写的记录，书城把第一步扣掉的数量加回 `ebook_backend.books`。两个服务都按排队编号查重，避免一笔订单被处理两次。订单列表和统计都从订单中心读取数据，书名、ISBN 和单价取下单时保存的值。
 
-管理员的“运行检查”可发起正常下单、模拟订单入库失败，查看真实跨库状态，检查缓存、运行40并发请求并分析索引。故障模拟和检查接口仅允许管理员。10万条模拟书目保存在 `ebook_benchmark.books`，图书结构与业务表一致；生成、建表与复合索引脚本位于 `ebook-backend/src/main/resources/benchmark-*.sql`。
+查图书详情时先到 Redis 找，找不到才查 MySQL。已有图书的资料缓存 5 分钟，“查无此书”的结果保留 30 秒。图书或库存更新成功后，书城删除对应的旧缓存。Sentinel 将详情接口的上限设为每秒 5 个请求，超过时返回 HTTP 429 和 `Retry-After: 1`，提示一秒后再试。
+
+管理员可在“运行检查”页对比下单成功和写订单失败后的库存、订单数，也可以直接查看缓存、40 个并发请求的结果和 MySQL 选用的索引。10万条模拟书目保存在 `ebook_benchmark.books`，图书结构与业务表一致；生成、建表与复合索引脚本位于 `ebook-backend/src/main/resources/benchmark-*.sql`。
 
 ## 模型配置
 
@@ -86,10 +88,10 @@ Agent 将书目字段、工具结果和检索到的课程模拟政策发送给�
 ```text
 ebook-frontend/      原 React 书城及统一客服助手页面
 ebook-backend/       原 Spring Boot 书城、JWT、Java 21 虚拟线程
-ebook-orders/        独立订单库、Apache Camel Saga 和订单快照
+ebook-orders/        订单数据库、下单步骤和下单时的商品资料
 ebook-agent/         统一 Agent，包含 Function Calling 与 RAG/ReAct
 scripts/services.py  端口清理、进程组管理、就绪检查
-scripts/infrastructure.py MySQL、Kafka、Redis 生命周期与增量表结构
+scripts/infrastructure.py 启停 MySQL、Kafka 和 Redis，创建本项目需要的表
 infrastructure/      Kafka/Redis 配置及订单库迁移SQL
 scripts/homework/    真实联调、截图、OpenAPI 校验与报告生成脚本
 scripts/book_import/ 新增课程书目的来源记录、封面下载和种子数据导入
@@ -113,8 +115,8 @@ cd ../ebook-frontend
 npm run build
 ```
 
-Java 测试使用 JDK 21，覆盖 JWT 缺失、篡改、过期、越权、201/204 状态、分页与库存修改，并发送 200 个真实并发 HTTP 查询验证虚拟线程。Python 测试覆盖函数调用、异常回填、政策切分、向量检索、ReAct 解析和路由。报告中的截图由真实 Chromium 对正在运行的书城页面直接采集，原图及 SHA-256 记录位于 `docs/assignments/`。
+Java 测试使用 JDK 21，覆盖 JWT 缺失、篡改、过期、越权、201/204 状态、分页与库存修改，并发送 200 个真实并发 HTTP 查询验证虚拟线程。Python 测试覆盖函数调用、异常回填、政策切分、向量检索、ReAct 解析和路由。报告中的截图直接采集自运行中的应用或独立工具。原图及 SHA-256 记录位于 `docs/assignments/`。
 
 报告生成需安装 `requirements-docs.txt`，再执行 `python scripts/homework/build_reports.py`；模板保存在 `scripts/homework/templates/作业模版.docx`。真实模型重新联调脚本会调用配置的模型 API，执行前应确认仅使用课程模拟数据。
 
-作业5至8的真实联调、页面采集、报告生成和打包分别使用 `verify_architecture.py`、`capture_architecture.cjs`、`build_architecture_reports.py` 和 `build_architecture_submission.py`，均位于 `scripts/homework/`。联调使用课程专用图书，截图直接来自当前运维页面，原始HTTP、SSE、异常日志及截图SHA-256保存在 `docs/assignments/`。
+书城启动后，可用 `scripts/homework/verify_architecture.py` 检查订单推送、库存恢复、缓存、限流和 MySQL 执行计划。`scripts/homework/verify_checkout.cjs` 在浏览器中验证普通顾客的购物车结算、订单和购书统计。

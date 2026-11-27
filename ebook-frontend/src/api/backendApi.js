@@ -65,11 +65,12 @@ function buildQuery(params) {
 }
 
 /** 保留页面现有的数组接口，在此适配服务端统一的分页响应。 */
-export async function fetchBooks() {
-  const first = await request("/api/v1/books?page=0&size=100");
+export async function fetchBooks(sort) {
+  const pageUrl = (page) => "/api/v1/books" + buildQuery({ page, size: 100, sort });
+  const first = await request(pageUrl(0));
   const items = [...first.items];
   for (let page = 1; page < first.totalPages; page += 1) {
-    const next = await request(`/api/v1/books?page=${page}&size=100`);
+    const next = await request(pageUrl(page));
     items.push(...next.items);
   }
   return items;
@@ -163,6 +164,7 @@ export function removeCartItem(userId, bookId) {
   });
 }
 
+/** 请求体中的 fromCart 通知后端读取登录用户的选中项，返回排队编号及 SSE 地址。 */
 export function checkoutCart(userId) {
   return request("/api/orders", {
     method: "POST",

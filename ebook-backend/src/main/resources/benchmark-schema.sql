@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS ebook_benchmark.books (
     stock_qty INT NOT NULL DEFAULT 0,
     cover_url VARCHAR(512),
     description TEXT NOT NULL,
+    -- 先按分类等值定位，再扫描价格区间。InnoDB 二级索引还保存图书主键。
     INDEX idx_books_category_price (category, price),
     CHECK (price >= 0 AND stock_qty >= 0)
 );
@@ -31,6 +32,7 @@ CREATE TABLE IF NOT EXISTS ebook_benchmark.orders (
     order_no VARCHAR(64) NOT NULL UNIQUE,
     request_id VARCHAR(64) NOT NULL UNIQUE,
     user_id BIGINT NOT NULL,
+    -- 保存成交时的用户名和商品明细，订单列表可直接展示当时的资料。
     username_snapshot VARCHAR(60) NOT NULL,
     items_snapshot JSON NOT NULL,
     total_price INT NOT NULL,

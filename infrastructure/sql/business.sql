@@ -37,6 +37,7 @@ JOIN ebook_backend.users u ON u.id = o.user_id
 JOIN ebook_backend.order_items i ON i.order_id = o.id
 JOIN ebook_backend.books b ON b.id = i.book_id
 GROUP BY o.id, o.order_no, o.user_id, u.username, o.status, o.created_at;
+-- 通过 legacy 请求编号关联迁入的订单主键，明细行沿用原订单成交价。
 INSERT IGNORE INTO order_items (order_id, book_id, title_snapshot, isbn_snapshot, qty, unit_price)
 SELECT target.id, i.book_id, b.title, b.isbn, i.qty, i.unit_price
 FROM ebook_backend.order_items i
@@ -45,12 +46,14 @@ JOIN orders target ON target.request_id = CONCAT('legacy-', old_order.id)
 JOIN ebook_backend.books b ON b.id = i.book_id;
 
 USE ebook_backend;
+-- 库存参与方每个请求保存一条预留；补偿时读取 items_json 中原先扣减的数量。
 CREATE TABLE IF NOT EXISTS stock_reservations (
     request_id VARCHAR(64) PRIMARY KEY,
     status VARCHAR(20) NOT NULL,
     items_json JSON NOT NULL,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
+-- 队列状态独立于付款状态。SSE 订阅和刷新均读取这张表中的处理结果。
 CREATE TABLE IF NOT EXISTS order_jobs (
     id VARCHAR(64) PRIMARY KEY,
     user_id BIGINT NOT NULL,

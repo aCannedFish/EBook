@@ -13,6 +13,7 @@ import java.util.Map;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+    /** 将详情的 Sentinel 拒绝异常映射为 HTTP 429，并返回 Retry-After 响应头提示一秒后重试。 */
     @ExceptionHandler(com.ebook.backend.architecture.BookLimiter.Limited.class)
     public ResponseEntity<Map<String, Object>> handleRateLimit(RuntimeException error) {
         return ResponseEntity.status(429)

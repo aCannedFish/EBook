@@ -31,6 +31,7 @@ public class StatsServiceImpl implements StatsService {
     private final UserRepository userRepository;
     private final BookRepository bookRepository;
 
+    /** 注入当前订单服务及用户、图书仓库，使用成交明细计算统计结果。 */
     public StatsServiceImpl(
             OrderService orderService,
             UserRepository userRepository,
@@ -40,6 +41,7 @@ public class StatsServiceImpl implements StatsService {
         this.bookRepository = bookRepository;
     }
 
+    /** 检查管理员身份，按书目合计销量与成交金额，按销量降序返回。 */
     @Override
     public List<BookSalesStatResponse> bookSalesRanking(
             Long operatorId, LocalDateTime from, LocalDateTime to) {
@@ -68,6 +70,7 @@ public class StatsServiceImpl implements StatsService {
                 .toList();
     }
 
+    /** 按用户汇总时间范围内的购买数量与成交金额，以总金额排序。 */
     @Override
     public List<UserSpendingStatResponse> userSpendingRanking(
             Long operatorId, LocalDateTime from, LocalDateTime to) {
@@ -99,6 +102,7 @@ public class StatsServiceImpl implements StatsService {
                 .toList();
     }
 
+    /** 读取一个用户的有效订单，按书号合计数量和金额，再计算个人合计。 */
     @Override
     public MyPurchaseStatResponse myPurchaseStats(
             Long userId, LocalDateTime from, LocalDateTime to) {

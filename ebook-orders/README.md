@@ -4,10 +4,10 @@
 
 在项目根目录执行 `./run-all.sh` 启动全部服务。`./run-all.sh --orders` 会准备中间件，并同时启动订单中心和书城后端。`./stop-all.sh --orders` 停止本服务，`./stop-all.sh` 停止全部服务并保留数据。
 
-`SagaOrders` 使用 Apache Camel 4.8.5 的 Saga EIP。`direct:reserve-inventory` 通过 HTTP 调用书城的库存预留接口，随后 `OrderStore` 在本地事务中创建订单。库存步骤注册补偿和完成路由，订单写入失败时，Camel 调用库存恢复接口。库存和订单以请求编号保证重复调用不产生额外扣减或重复订单。
+书城和订单中心各用自己的数据库。`SagaOrders` 使用 Apache Camel 4.8.5 的 Saga 规定下单顺序。第一步（`direct:reserve-inventory`），订单中心通过 HTTP 请书城扣除购买数量，并记录这笔订单扣了几本。第二步，`OrderStore` 创建订单。写入成功时，书城确认扣库。若写入失败，订单数据库撤销这次写入，Camel 请书城把刚才扣掉的数量加回去。两个服务都检查请求编号，遇到同一笔请求时避免重复扣库或重复生成订单。
 
-订单主表保存用户名和商品JSON快照，明细保存图书名称、ISBN及成交单价。`business.sql` 会迁移原书城已有订单，重复启动不会覆盖订单状态。
+创建订单时，主表记录当时的用户名和商品资料（JSON），明细表另存书名、ISBN 和成交单价，以便日后查看原始成交记录。`business.sql` 会迁移原书城已有订单，重复启动不会覆盖订单状态。
 
-内部 RPC 使用 `X-EBook-Service-Key`，两侧通过同一个 `EBOOK_INTERNAL_KEY` 配置。订单中心在 `/health` 提供就绪检查。`POST /internal/orders` 执行下单，`GET /internal/orders` 读取订单，`PATCH /internal/orders/{id}` 修改状态。用户身份和管理员故障模拟权限由书城验证后传入。
+两个服务通过 HTTP 调用彼此的接口（RPC）。调用时用 `X-EBook-Service-Key` 验证服务身份，两边从 `EBOOK_INTERNAL_KEY` 取相同的值。`/health` 用于检查订单中心是否就绪。`POST /internal/orders` 执行下单，`GET /internal/orders` 读取订单，`PATCH /internal/orders/{id}` 修改状态。用户身份和管理员故障模拟权限由书城验证后传入。
 
-核心流程参考 [Apache Camel Saga 文档](https://camel.apache.org/components/4.8.x/eips/saga-eip.html)。本项目使用 `InMemorySagaService` 编排本机进程内的 Saga，课程要求的订单写入异常由真实RPC补偿并验证。
+Camel 用 `InMemorySagaService` 在内存中记录这笔订单进行到哪一步。实际库存和订单分别保存在各自的 MySQL 库中。[Apache Camel Saga 文档](https://camel.apache.org/components/4.8.x/eips/saga-eip.html)

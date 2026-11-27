@@ -5,6 +5,7 @@ import { fetchOrderJob, watchOrder } from "../api/orderApi";
 import { ensureBooksLoaded, ensureCartLoaded } from "../data/appStore";
 import { requireAuthSnapshot } from "../routes/authRouteHandlers";
 
+/** 用路由参数 queueId 读取当前用户的订单任务，刷新时可直接恢复已保存的结果。 */
 export async function checkoutLoader({ params }) {
   requireAuthSnapshot();
   return fetchOrderJob(params.queueId);
@@ -27,6 +28,7 @@ export default function CheckoutPage() {
       }
       return;
     }
+    // 未结束的任务从快照转入 SSE 订阅，离开页面时用 signal 关闭浏览器连接。
     const controller = new AbortController();
     watchOrder(
       initial.id,

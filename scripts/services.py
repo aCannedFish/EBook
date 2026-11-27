@@ -18,6 +18,7 @@ import sys
 import time
 from urllib.error import URLError
 from urllib.request import urlopen
+from infrastructure import require_docker
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGS = ROOT / ".logs"
@@ -36,10 +37,12 @@ def run_output(command: list[str]) -> str:
 
 
 def identity(pid: int) -> str:
+    """读取 PID 的进程启动时间，停止服务时用它识别被系统重新分配的 PID。"""
     return run_output(["ps", "-p", str(pid), "-o", "lstart="])
 
 
 def listeners(port: int) -> set[int]:
+    """查询指定 TCP 端口上处于 LISTEN 状态的进程，返回 PID 集合。"""
     output = run_output(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"])
     return {int(value) for value in output.split() if value.isdigit()}
 
@@ -114,8 +117,8 @@ def start_service(name: str) -> None:
     """启动后检查 HTTP 和进程存活，失败时关闭刚启动的实例。"""
     label, port, health, script, legacy = SERVICES[name]
     log_path = LOGS / f"{legacy if name != 'agent' else 'ai'}-server.log"
-    with log_path.open("ab") as log:
-        log.write(f"\n--- {time.strftime('%Y-%m-%d %H:%M:%S')} 启动 {label} ---\n".encode())
+    with log_path.open("wb", buffering=0) as log:
+        log.write(f"--- {time.strftime('%Y-%m-%d %H:%M:%S')} 启动 {label} ---\n".encode())
         process = subprocess.Popen(["bash", str(ROOT / script)], cwd=ROOT,
                                    stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                                    start_new_session=True,
@@ -167,6 +170,8 @@ def main() -> int:
                 subprocess.run([sys.executable, str(ROOT / "scripts/infrastructure.py"), "stop"], check=True)
             return 0
         # 开始启动前清理所有选定端口，避免把旧实例的 HTTP 当成新服务已就绪。
+        if "backend" in selected or "orders" in selected:
+            require_docker()
         for name in reversed(selected):
             stop_service(name)
         launched = []
@@ -192,4 +197,7 @@ if __name__ == "__main__":
         sys.exit(main())
     except (RuntimeError, PermissionError) as error:
         print(str(error), file=sys.stderr)
+        sys.exit(1)
+    except subprocess.CalledProcessError:
+        print("服务操作失败，请查看上方错误信息。", file=sys.stderr)
         sys.exit(1)

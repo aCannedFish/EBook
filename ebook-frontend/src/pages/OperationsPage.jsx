@@ -20,12 +20,14 @@ import { ensureBooksLoaded } from "../data/appStore";
 import { requireAdminSnapshot } from "../routes/authRouteHandlers";
 import "./OperationsPage.css";
 
+/** 先核验管理员身份，再读取书目、缓存计数和限流配置作为演示初始值。 */
 export async function operationsLoader() {
   requireAdminSnapshot();
   const books = await ensureBooksLoaded();
   return { books, state: await fetchArchitecture() };
 }
 
+/** 等待指定毫秒数，让上一轮详情测试的流量退出统计窗口。 */
 const sleep = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -53,6 +55,7 @@ export default function OperationsPage() {
   const [pressure, setPressure] = useState(null);
   const [benchmark, setBenchmark] = useState(null);
 
+  /** 按选中的书号提交一本书，保存 202 响应，订阅结果后再读取该请求的跨库记录。 */
   async function place(simulateFailure) {
     setBusy("order");
     setError(null);
@@ -73,6 +76,7 @@ export default function OperationsPage() {
     }
   }
 
+  /** 清除两个指定缓存键，分别查询两次有效和缺失图书，保留计数器前后快照。 */
   async function checkCache() {
     setBusy("cache");
     setError(null);
@@ -80,6 +84,7 @@ export default function OperationsPage() {
       await sleep(1100);
       await fetchArchitecture(`/cache/${bookId}`, { method: "DELETE" });
       await fetchArchitecture("/cache/999999999", { method: "DELETE" });
+      // 两个键已清除。用读取前后的累计计数之差验证本轮四次请求实际查库几次。
       const before = await fetchArchitecture();
       const responses = [];
       for (const id of [bookId, bookId, 999999999, 999999999]) {
@@ -94,6 +99,7 @@ export default function OperationsPage() {
     }
   }
 
+  /** 在同一批次发出 40 个详情请求，以实际 HTTP 状态码汇总放行和拒绝次数。 */
   async function runPressure() {
     setBusy("pressure");
     setError(null);
@@ -102,6 +108,7 @@ export default function OperationsPage() {
       const responses = await Promise.all(
         Array.from({ length: 40 }, () => probeDetail(bookId)),
       );
+      // 按实际状态计数，跨统计窗口时允许的请求数可能变化。
       const counts = responses.reduce(
         (result, response) => ({
           ...result,
@@ -117,6 +124,7 @@ export default function OperationsPage() {
     }
   }
 
+  /** 请求后端生成测试数据并执行 EXPLAIN，把返回的行数、SQL 和计划放入页面。 */
   async function analyze() {
     setBusy("benchmark");
     setError(null);

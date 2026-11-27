@@ -8,6 +8,7 @@ const runtime = createRequire(
 );
 const { chromium } = runtime("playwright-core");
 
+// 沿普通顾客的页面顺序验证，使用同一个排队编号匹配最终订单。
 (async () => {
   const username = "CourseCheckout568";
   const password = "course-demo-568";
@@ -44,6 +45,7 @@ const { chromium } = runtime("playwright-core");
     await page.locator("#password").fill(password);
     await page.locator("button[type=submit]").first().click();
     await page.waitForURL("**/books");
+    // 使用浏览器当前登录身份准备购物车，结算和后续页面跳转均由真实按钮触发。
     const userId = await page.evaluate(async (bookId) => {
       const headers = {
         "Content-Type": "application/json",

@@ -25,8 +25,10 @@ public class SagaOrders implements AutoCloseable {
     private final RestClient inventory;
     private final OrderStore store;
 
+    /** 库存 RPC 的商品行，传递书目主键与购买数量。 */
     public record Line(Long bookId, int qty) {}
 
+    /** 订单中心收到的下单命令，包含书城确认的用户身份、请求编号、购买明细和故障开关。 */
     public record Command(
             String requestId,
             Long userId,
@@ -35,6 +37,7 @@ public class SagaOrders implements AutoCloseable {
             boolean simulateFailure,
             boolean fromCart) {}
 
+    /** 创建带服务凭证的库存客户端，并在 Camel 上注册主路由、预留、补偿和确认路由。 */
     public SagaOrders(
             OrderStore store,
             @Value("${app.inventory.url}") String url,
@@ -47,9 +50,11 @@ public class SagaOrders implements AutoCloseable {
         context.addService(new InMemorySagaService());
         context.addRoutes(
                 new RouteBuilder() {
+                    /** 定义 Saga 的执行顺序及回调，把库存 RPC 返回的成交快照传给订单本地事务。 */
                     @Override
                     public void configure() {
                         errorHandler(defaultErrorHandler().maximumRedeliveries(0));
+                        // 新 Saga 用请求编号关联库存回调。库存步骤返回后，下一步才写订单库。
                         from("direct:place-order")
                                 .routeId("ebook-order-saga")
                                 .saga()
@@ -73,6 +78,7 @@ public class SagaOrders implements AutoCloseable {
                                             exchange.getMessage()
                                                     .setBody(store.create(command, snapshots));
                                         });
+                        // 预留路由加入上层 Saga。option 把请求编号传入完成或补偿回调的 header。
                         from("direct:reserve-inventory")
                                 .routeId("ebook-reserve-inventory")
                                 .saga()
@@ -98,6 +104,7 @@ public class SagaOrders implements AutoCloseable {
                                                     command.requestId(),
                                                     url);
                                         });
+                        // 订单本地事务抛出异常后，框架回调 release，按预留数量补回库存。
                         from("direct:restore-inventory")
                                 .routeId("ebook-compensate-inventory")
                                 .process(
@@ -135,6 +142,7 @@ public class SagaOrders implements AutoCloseable {
         producer = context.createProducerTemplate();
     }
 
+    /** 先查 requestId 对应的已提交订单，首次处理时同步进入 direct:place-order 并返回订单结果。 */
     @SuppressWarnings("unchecked")
     public Map<String, Object> place(Command command) {
         List<Map<String, Object>> old = store.byRequest(command.requestId());
@@ -144,6 +152,7 @@ public class SagaOrders implements AutoCloseable {
         return producer.requestBody("direct:place-order", command, Map.class);
     }
 
+    /** 先关闭请求模板，再停止 Camel 上下文及其路由。 */
     @Override
     public void close() throws Exception {
         producer.stop();

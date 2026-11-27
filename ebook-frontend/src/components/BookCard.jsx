@@ -31,7 +31,7 @@ function BookCard({ book }) {
           {book.title}
         </Typography.Title>
         <Typography.Text type="secondary" className="book-antd-card__author">
-          作者：{book.author}
+          {book.author} · {book.category}
         </Typography.Text>
         <Typography.Text type="secondary" className="book-antd-card__isbn">
           ISBN：{book.isbn}

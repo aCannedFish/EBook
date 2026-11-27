@@ -42,6 +42,7 @@ public class OrderEvents {
     private final Map<String, CopyOnWriteArrayList<SseEmitter>> listeners =
             new ConcurrentHashMap<>();
 
+    /** 装配书城的 Kafka 生产者、任务库和订单中心客户端。delay 的单位为毫秒，在消费者线程中使用。 */
     public OrderEvents(
             KafkaTemplate<String, String> kafka,
             JdbcTemplate db,
@@ -59,6 +60,7 @@ public class OrderEvents {
         this.delay = delay;
     }
 
+    /** 把 command 序列化为 JSON 并保存排队记录。发送确认成功后返回请求编号和 SSE 地址。 */
     public Map<String, Object> submit(OrderCommand command) {
         String json = json(command);
         db.update(
@@ -68,6 +70,7 @@ public class OrderEvents {
                 command.userId(),
                 json);
         try {
+            // 此处等待 broker 的发送确认。耗时的扣库存和建单在监听器中执行。
             kafka.send("order-events", command.requestId(), json).get(5, TimeUnit.SECONDS);
             LOG.info("[{}] KAFKA_PRODUCED topic=order-events", command.requestId());
         } catch (Exception error) {
@@ -85,10 +88,12 @@ public class OrderEvents {
                 Instant.now().toString());
     }
 
+    /** 处理 order-events 中的一条 JSON 消息。按请求编号推进任务状态，调用订单中心，再通知订阅该订单的页面。 */
     @KafkaListener(topics = "order-events")
     public void consume(String json) throws Exception {
         OrderCommand command = mapper.readValue(json, OrderCommand.class);
         String id = command.requestId();
+        // 终态不符合 UPDATE 条件，重复投递时在调用订单中心之前返回。
         if (db.update(
                         "UPDATE order_jobs SET status='PROCESSING',message='正在处理库存和订单' WHERE id=?"
                                 + " AND status IN ('QUEUED','PROCESSING')",
@@ -111,6 +116,7 @@ public class OrderEvents {
         }
     }
 
+    /** 用一个本地事务逐项扣除本次已购买的购物车数量，保留提交后新增的数量。 */
     private void clearPurchasedItems(OrderCommand command) {
         transaction.executeWithoutResult(
                 status -> {
@@ -118,6 +124,7 @@ public class OrderEvents {
                         carts.findByUserIdAndBookId(command.userId(), line.bookId())
                                 .ifPresent(
                                         item -> {
+                                            // 排队期间购物车可能增加了同一本书，结算时保留超出原订单的数量。
                                             if (item.getQty() <= line.qty()) {
                                                 carts.delete(item);
                                             } else {
@@ -129,6 +136,7 @@ public class OrderEvents {
                 });
     }
 
+    /** 按 id 保存终态、业务结果和提示文字。写入后通知在线订阅者，稍后订阅的页面也能读到该结果。 */
     private void finish(String id, String state, Object result, String message) {
         db.update(
                 "UPDATE order_jobs SET status=?,result_json=?,message=? WHERE id=?",
@@ -139,6 +147,7 @@ public class OrderEvents {
         publish(id);
     }
 
+    /** 按排队编号查询状态快照、结果和时间戳。未知编号交由资源异常处理器返回 404。 */
     public Map<String, Object> job(String id) {
         List<Map<String, Object>> found =
                 db.queryForList(
@@ -152,6 +161,7 @@ public class OrderEvents {
         return found.getFirst();
     }
 
+    /** 为 id 注册一个有效期为 120 秒的 SSE 连接，先发送数据库中的当前状态，并在连接结束时移除订阅者。 */
     public SseEmitter stream(String id) {
         SseEmitter emitter = new SseEmitter(120_000L);
         listeners.computeIfAbsent(id, ignored -> new CopyOnWriteArrayList<>()).add(emitter);
@@ -159,17 +169,20 @@ public class OrderEvents {
                 () -> listeners.getOrDefault(id, new CopyOnWriteArrayList<>()).remove(emitter);
         emitter.onCompletion(remove);
         emitter.onTimeout(remove);
+        // 注册清理回调后发送当前快照，晚订阅的页面也能收到已落库的终态。
         emitter.onError(error -> remove.run());
         send(id, emitter);
         return emitter;
     }
 
+    /** 遍历同一排队编号下的所有连接，逐个发送最新任务快照。 */
     private void publish(String id) {
         for (SseEmitter emitter : listeners.getOrDefault(id, new CopyOnWriteArrayList<>())) {
             send(id, emitter);
         }
     }
 
+    /** 从任务表读取当前状态。处理中发送 status，成功或失败时发送 result 并结束连接。 */
     private void send(String id, SseEmitter emitter) {
         Map<String, Object> state = job(id);
         boolean terminal = List.of("SUCCEEDED", "FAILED").contains(state.get("status"));
@@ -183,6 +196,7 @@ public class OrderEvents {
         }
     }
 
+    /** 使用与 HTTP 接口一致的 ObjectMapper 编码订单消息和结果，将编码失败包装为业务侧异常。 */
     private String json(Object value) {
         try {
             return mapper.writeValueAsString(value);
@@ -194,6 +208,7 @@ public class OrderEvents {
     @Configuration
     @Profile("!test")
     static class Topics {
+        /** 用 NewTopic 声明 order-events，配置一个分区和一个副本，供本机单节点 Kafka 使用。 */
         @Bean
         NewTopic orderEventsTopic() {
             return new NewTopic("order-events", 1, (short) 1);

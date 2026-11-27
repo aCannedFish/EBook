@@ -12,10 +12,12 @@ import java.security.MessageDigest;
 public class ServiceAuth {
     private final byte[] expected;
 
+    /** 从配置读取共享服务凭证，转换为 UTF-8 字节参与比较。 */
     public ServiceAuth(@Value("${app.internal.key}") String key) {
         expected = key.getBytes(StandardCharsets.UTF_8);
     }
 
+    /** 校验库存 RPC 的调用凭证，缺失或不匹配时抛出拒绝访问异常。 */
     public void require(String supplied) {
         if (supplied == null
                 || !MessageDigest.isEqual(expected, supplied.getBytes(StandardCharsets.UTF_8))) {

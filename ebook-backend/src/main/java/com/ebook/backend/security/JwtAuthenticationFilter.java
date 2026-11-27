@@ -16,6 +16,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -25,11 +26,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtTokenService tokens;
     private final UserRepository users;
     private final ObjectMapper mapper;
+    private final RequestAttributeSecurityContextRepository contexts;
 
-    public JwtAuthenticationFilter(JwtTokenService tokens, UserRepository users, ObjectMapper mapper) {
+    public JwtAuthenticationFilter(JwtTokenService tokens, UserRepository users, ObjectMapper mapper,
+                                   RequestAttributeSecurityContextRepository contexts) {
         this.tokens = tokens;
         this.users = users;
         this.mapper = mapper;
+        this.contexts = contexts;
     }
 
     /** 登录和注册通过请求体建立身份，不能被浏览器残留的旧 Token 拦住。 */
@@ -61,7 +65,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             BookstorePrincipal principal = new BookstorePrincipal(id, user.getUsername(), admin);
             var authentication = new UsernamePasswordAuthenticationToken(principal, null,
                     List.of(new SimpleGrantedAuthority(admin ? "ROLE_ADMIN" : "ROLE_USER")));
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+            var context = SecurityContextHolder.createEmptyContext();
+            context.setAuthentication(authentication);
+            SecurityContextHolder.setContext(context);
+            // SSE 完成时 Tomcat 会再次分派同一请求，授权过滤器从请求属性恢复已验证的身份。
+            contexts.saveContext(context, request, response);
         } catch (JwtException | IllegalArgumentException error) {
             SecurityContextHolder.clearContext();
             response.setStatus(401);

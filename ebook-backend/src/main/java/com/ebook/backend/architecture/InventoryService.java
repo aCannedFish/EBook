@@ -22,6 +22,7 @@ public class InventoryService {
     private final ObjectMapper mapper;
     private final BookCache cache;
 
+    /** 绑定库存库的 JDBC 与本地事务，将预留快照交给 ObjectMapper，并在库存变化时清除详情缓存。 */
     public InventoryService(
             JdbcTemplate db,
             PlatformTransactionManager manager,
@@ -33,14 +34,17 @@ public class InventoryService {
         this.cache = cache;
     }
 
+    /** 库存参与方需要的 RPC 字段。requestId 用于去重，items 列出图书及数量。 */
     public record Request(String requestId, List<OrderCommand.Line> items) {}
 
+    /** 在一个库存事务中锁定预留记录与图书、逐项扣减并保存成交快照。同编号重试可读取已保存的预留。 */
     public List<Map<String, Object>> reserve(Request request) {
         return transaction.execute(
                 status -> {
                     if (request.items() == null || request.items().isEmpty()) {
                         throw new IllegalArgumentException("订单不能为空");
                     }
+                    // 预留表主键是请求编号。插入结果区分首次请求与同一消息的重放。
                     int inserted =
                             db.update(
                                     "INSERT IGNORE INTO"
@@ -73,6 +77,7 @@ public class InventoryService {
                             throw new IllegalArgumentException("图书不存在：" + line.bookId());
                         }
                         Map<String, Object> book = found.getFirst();
+                        // 持锁读取的数量已保存为 stockBefore。条件扣减成功后才把明细加入预留快照。
                         int changed =
                                 db.update(
                                         "UPDATE books SET stock_qty=stock_qty-? WHERE id=? AND"
@@ -97,6 +102,7 @@ public class InventoryService {
                 });
     }
 
+    /** 锁定 requestId 对应预留，将其中各行的 qty 加回实际库存，再标记 RELEASED。 */
     public void release(String requestId) {
         transaction.executeWithoutResult(
                 status -> {
@@ -105,6 +111,7 @@ public class InventoryService {
                                     "SELECT status,items_json FROM stock_reservations WHERE"
                                             + " request_id=? FOR UPDATE",
                                     requestId);
+                    // 锁住预留记录后检查状态，同一条补偿回调最多一次进入加回库存的循环。
                     if (found.isEmpty() || !"RESERVED".equals(found.getFirst().get("status"))) {
                         return;
                     }
@@ -124,6 +131,7 @@ public class InventoryService {
                 });
     }
 
+    /** 仅把指定编号的 RESERVED 更新为 CONFIRMED，重复确认不改变库存。 */
     public void confirm(String requestId) {
         db.update(
                 "UPDATE stock_reservations SET status='CONFIRMED' WHERE request_id=? AND"
@@ -131,6 +139,7 @@ public class InventoryService {
                 requestId);
     }
 
+    /** 从预留 JSON 取得扣减前快照，逐本读取当前库存作为 stockAfter，供管理员核对补偿。 */
     public Map<String, Object> describe(String requestId) {
         List<Map<String, Object>> found =
                 db.queryForList(
@@ -141,6 +150,7 @@ public class InventoryService {
         }
         List<Map<String, Object>> items = decode(found.getFirst().get("items_json").toString());
         for (Map<String, Object> item : items) {
+            // 扣减前的值来自预留快照；stockAfter 在管理员查询时从 books 读取。
             item.put(
                     "stockAfter",
                     db.queryForObject(
@@ -157,6 +167,7 @@ public class InventoryService {
                 items);
     }
 
+    /** 根据更新后的 stock_qty 同步图书的库存标签，沿用书城的缺货和低库存阈值。 */
     private void syncDisplay(long id) {
         db.update(
                 "UPDATE books SET stock_type=CASE WHEN stock_qty=0 THEN 'out' WHEN stock_qty<=5"
@@ -165,6 +176,7 @@ public class InventoryService {
                 id);
     }
 
+    /** 把预留明细序列化为可写入 MySQL JSON 列的文本。 */
     private String encode(Object value) {
         try {
             return mapper.writeValueAsString(value);
@@ -173,6 +185,7 @@ public class InventoryService {
         }
     }
 
+    /** 把已保存的 JSON 还原为明细列表，供重复预留、补偿及状态查询共用。 */
     private List<Map<String, Object>> decode(String value) {
         try {
             return mapper.readValue(value, new TypeReference<>() {});

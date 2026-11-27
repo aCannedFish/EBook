@@ -10,5 +10,6 @@ public record OrderCommand(
         List<Line> items,
         boolean simulateFailure,
         boolean fromCart) {
+    /** 一条购买明细。bookId 指向业务书目，qty 为本次购买数量。 */
     public record Line(Long bookId, int qty) {}
 }

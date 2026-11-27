@@ -37,12 +37,14 @@ def request(method, path, body=None, token=None):
 
 
 def login(username, password):
+    """使用课程账号登录并提取 accessToken，后续请求以该身份访问受保护接口。"""
     result = request("POST", "/api/v1/users/login", {"username": username, "password": password})
     assert result["status"] == 200
     return result["body"]["accessToken"]
 
 
 def save(number, name, value):
+    """将本次验证的结构化结果写到对应 hw 目录，供截图核对和报告生成使用。"""
     target = DOCS / f"hw{number}" / name
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(value, ensure_ascii=False, indent=2))
@@ -57,6 +59,7 @@ def mysql(sql):
 
 
 def stream(id, token):
+    """逐帧保存 SSE 事件并读到 HTTP 流结束，使缺失结束块的响应也能触发测试失败。"""
     call = urllib.request.Request(BASE + f"/api/orders/{id}/stream",
                                   headers={"Authorization": "Bearer " + token, "Accept": "text/event-stream"})
     started = time.monotonic()
@@ -69,19 +72,19 @@ def stream(id, token):
             if line.strip():
                 lines.append(line.rstrip("\r\n"))
                 continue
+            # SSE 的空行界定一个事件，将多行 data 合并后再解析 JSON。
             data = "\n".join(line[5:].lstrip() for line in lines if line.startswith("data:"))
             name = next((line[6:].strip() for line in lines if line.startswith("event:")), "message")
             lines = []
             if data:
                 event = json.loads(data)
                 frames.append({"event": name, "elapsedMs": round((time.monotonic() - started) * 1000, 2), "data": event})
-                if event["status"] in ["SUCCEEDED", "FAILED"]:
-                    break
     return {"method": "GET", "path": f"/api/orders/{id}/stream", "status": 200,
             "contentType": content_type, "events": frames, "raw": "".join(raw)}
 
 
 def order_case(token, book_id, fail):
+    """以相同图书和数量运行成功或故障用例，核对 202、推送终态、库存差额与订单数。"""
     accepted = request("POST", "/api/orders", {"items": [{"bookId": book_id, "qty": 1}], "simulateFailure": fail}, token)
     assert accepted["status"] == 202, accepted
     assert accepted["elapsedMs"] < 1500, "提交请求等待了消费处理"
@@ -118,6 +121,7 @@ def verify_invalidation(admin, book_id):
 
 
 def main():
+    """准备专用书目，顺序验证正常下单、补偿、缓存失效、并发流控和十万条数据的执行计划。"""
     admin = login("admin", "admin123")
     reader = login("DefaultUser", "123456")
     fixture_isbn = "9900000000005"
@@ -150,6 +154,8 @@ def main():
     assert len(duplicate["orders"]) == 1
     assert duplicate["inventory"]["items"][0]["stockAfter"] == normal["proof"]["body"]["inventory"]["items"][0]["stockAfter"]
     assert request("GET", f"/api/orders/{id}", token=reader)["status"] == 403
+    assert request("GET", f"/api/orders/{id}/stream", token=reader)["status"] == 403
+    assert request("GET", f"/api/orders/{id}/stream")["status"] == 401
     assert request("POST", "/api/orders", {"items": [{"bookId": book_id, "qty": 1}], "simulateFailure": True}, reader)["status"] == 403
     assert request("GET", "/api/admin/architecture", token=reader)["status"] == 403
 

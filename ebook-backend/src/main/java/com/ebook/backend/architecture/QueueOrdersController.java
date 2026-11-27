@@ -29,6 +29,7 @@ public class QueueOrdersController {
     private final CartItemRepository carts;
     private final UserRepository users;
 
+    /** 注入任务服务、身份校验和购物车、用户仓库，供提交和订阅接口共用。 */
     public QueueOrdersController(
             OrderEvents events,
             CurrentUser identity,
@@ -40,15 +41,18 @@ public class QueueOrdersController {
         this.users = users;
     }
 
+    /** 外部下单参数。fromCart 决定明细来源，simulateFailure 控制管理员的入库故障演示。 */
     public record Submit(
             List<OrderCommand.Line> items, boolean simulateFailure, boolean fromCart) {}
 
+    /** 读取已登录用户的选中商品或显式购买明细，校验数量与权限，生成请求编号并返回 HTTP 202。 */
     @PostMapping
     public ResponseEntity<Map<String, Object>> submit(@RequestBody Submit body) {
         var user = identity.principal();
         if (body.simulateFailure()) {
             identity.adminId(null);
         }
+        // 购物车结算从当前身份读取勾选行；运行检查页直接传 items，两种方式共用后续校验。
         List<OrderCommand.Line> lines =
                 body.fromCart()
                         ? carts.findByUserId(user.id()).stream()
@@ -81,6 +85,7 @@ public class QueueOrdersController {
         return ResponseEntity.accepted().body(events.submit(command));
     }
 
+    /** 按排队编号读取任务，校验记录的 userId 后返回快照。 */
     @GetMapping("/{id}")
     public Map<String, Object> job(@PathVariable String id) {
         Map<String, Object> job = events.job(id);
@@ -88,6 +93,7 @@ public class QueueOrdersController {
         return job;
     }
 
+    /** 复用任务查询完成归属校验，再为该编号打开 text/event-stream。 */
     @GetMapping(value = "/{id}/stream", produces = "text/event-stream")
     public SseEmitter stream(@PathVariable String id) {
         job(id);

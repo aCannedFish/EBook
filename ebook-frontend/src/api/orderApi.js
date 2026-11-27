@@ -14,10 +14,12 @@ export function submitOrder(items, simulateFailure = false) {
   }));
 }
 
+/** 用排队编号读取服务端任务快照，进入或刷新进度页时据此判断是否订阅。 */
 export function fetchOrderJob(id) {
   return request(`/api/orders/${encodeURIComponent(id)}`);
 }
 
+/** 以管理员的登录凭证访问运行检查接口，options 可指定清缓存或执行分析的请求方法。 */
 export function fetchArchitecture(path = "", options = {}) {
   return request(`/api/admin/architecture${path}`, options);
 }
@@ -43,12 +45,14 @@ export async function watchOrder(id, onEvent, signal) {
   try {
     while (true) {
       const { value, done } = await reader.read();
+      // 网络分片可能拆开中文字符或事件帧，解码器保留字节状态，buffer 保留尚未结束的帧。
       buffer += decoder.decode(value, { stream: !done });
       buffer = buffer.replace(/\r\n/g, "\n");
       let boundary;
       while ((boundary = buffer.indexOf("\n\n")) >= 0) {
         const frame = buffer.slice(0, boundary);
         buffer = buffer.slice(boundary + 2);
+        // 同一 SSE 事件可包含多行 data，按协议拼接后再解析 JSON。
         const data = frame
           .split("\n")
           .filter((line) => line.startsWith("data:"))
