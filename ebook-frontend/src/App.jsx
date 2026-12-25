@@ -1,4 +1,3 @@
-import ApiDesignPage, { apiDesignLoader } from "./pages/ApiDesignPage";
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import LoginPage, { loginAction, loginLoader } from "./pages/LoginPage";
 import { BooksRoute, booksAction, booksLoader } from "./pages/BooksPage";
@@ -99,8 +98,8 @@ const router = createBrowserRouter([
           },
           {
             path: "contract",
-            loader: apiDesignLoader,
-            element: <ApiDesignPage />
+            loader: operationsLoader,
+            element: <OperationsPage />
           },
           {
             path: "assistant",

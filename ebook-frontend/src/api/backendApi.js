@@ -198,3 +198,13 @@ export function fetchUserSpendingStats(operatorId, filters = {}) {
 export function fetchMyPurchaseStats(userId, filters = {}) {
   return request(`/api/v1/stats/my/${encodeURIComponent(userId)}${buildQuery(filters)}`);
 }
+
+/** 调用 Neo4j 图谱推荐接口，返回当前用户的 1~2 度好友在读推荐图书列表。 */
+export function fetchRecommendedBooks(limit = 8) {
+  return request(`/api/recommend/books${buildQuery({ limit })}`);
+}
+
+/** 调用 Milvus 向量语义检索接口，支持自然语言描述与分类/最高价格标量过滤。 */
+export function semanticSearchBooks({ query, category, maxPrice, topK = 8 }) {
+  return request(`/api/books/semantic-search${buildQuery({ query, category, maxPrice, topK })}`);
+}

@@ -1,4 +1,4 @@
-import { Outlet, useLoaderData, useMatches, useSubmit } from "react-router-dom";
+import { Outlet, useLoaderData, useLocation, useMatches, useSubmit } from "react-router-dom";
 import DashboardLayout from "../components/DashboardLayout";
 
 // 从当前匹配链中获取“可搜索页面”的活跃子路由。
@@ -21,15 +21,18 @@ function getActiveSearchRoute(matches) {
 export function ProtectedRootRoute() {
   const loaderData = useLoaderData();
   const submit = useSubmit();
+  const location = useLocation();
   const matches = useMatches();
   const activeSearchRoute = getActiveSearchRoute(matches);
+  const routeKey = location.pathname.startsWith("/contract")
+    ? "/admin/operations"
+    : location.pathname;
 
   return (
     <DashboardLayout
       username={loaderData?.username || ""}
       isAdmin={Boolean(loaderData?.isAdmin)}
       level={loaderData?.level || ""}
-      onLogout={() => submit(null, { method: "post", action: "/logout" })}
       searchPlaceholder={activeSearchRoute?.handle?.searchPlaceholder || "搜索"}
       searchValue={activeSearchRoute?.data?.search || ""}
       onSearchChange={(value) =>
@@ -39,7 +42,9 @@ export function ProtectedRootRoute() {
         )
       }
     >
-      <Outlet />
+      <div key={routeKey} className="route-stage">
+        <Outlet />
+      </div>
     </DashboardLayout>
   );
 }

@@ -1,12 +1,22 @@
-import { Tag } from "antd";
+const toneMap = {
+  green: "ok",
+  orange: "warn",
+  red: "danger",
+  blue: "info",
+  gold: "warn"
+};
 
-// StatusTag：复用状态标签渲染，统一颜色与文案映射。
+// StatusTag：极简扁平状态标识，圆点 + 纯文字取代厚重色块标签。
 function StatusTag({ status, metaMap }) {
   const meta = metaMap[status];
-  if (!meta) {
-    return <Tag>{status}</Tag>;
-  }
-  return <Tag color={meta.color}>{meta.label}</Tag>;
+  const label = meta ? meta.label : status;
+  const tone = meta ? toneMap[meta.color] || "neutral" : "neutral";
+  return (
+    <span className={`status-badge status-badge--${tone}`}>
+      <span className="status-badge__dot" aria-hidden="true" />
+      {label}
+    </span>
+  );
 }
 
 export default StatusTag;

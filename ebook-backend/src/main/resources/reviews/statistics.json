@@ -1,0 +1,18 @@
+[
+  { "$match": { "bookId": 1 } },
+  { "$facet": {
+    "scores": [
+      { "$group": { "_id": null, "count": { "$sum": 1 }, "average": { "$avg": "$rating" } } }
+    ],
+    "replyCounts": [
+      { "$unwind": "$replies" },
+      { "$count": "total" }
+    ]
+  } },
+  { "$project": {
+    "_id": 0,
+    "reviewCount": { "$ifNull": [{ "$first": "$scores.count" }, 0] },
+    "averageRating": { "$ifNull": [{ "$first": "$scores.average" }, null] },
+    "replyCount": { "$ifNull": [{ "$first": "$replyCounts.total" }, 0] }
+  } }
+]

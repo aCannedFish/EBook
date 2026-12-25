@@ -1,0 +1,5 @@
+target/
+.git/
+*.log
+*.md
+.DS_Store

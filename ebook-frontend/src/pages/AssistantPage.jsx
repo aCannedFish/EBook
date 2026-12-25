@@ -388,7 +388,6 @@ function AssistantPage({ health, healthError, search }) {
           <Space>
             <RobotOutlined />
             <span title={conversations.session?.title}>客服助手</span>
-            {health ? <Tag color="blue">{health.modelMode}</Tag> : null}
           </Space>
         }
       >

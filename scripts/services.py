@@ -17,7 +17,9 @@ import subprocess
 import sys
 import time
 from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.request import ProxyHandler, build_opener
+
+DIRECT_HTTP = build_opener(ProxyHandler({}))
 from infrastructure import require_docker
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -131,7 +133,7 @@ def start_service(name: str) -> None:
         if process.poll() is not None:
             raise RuntimeError(f"{label}启动失败，请查看 {log_path}")
         try:
-            with urlopen(url + health, timeout=2) as response:
+            with DIRECT_HTTP.open(url + health, timeout=2) as response:
                 if response.status == 200:
                     print(f"{label}已就绪：{url}（端口 {port}）", flush=True)
                     return
@@ -181,6 +183,8 @@ def main() -> int:
             for name in selected:
                 launched.append(name)
                 start_service(name)
+            if "agent" in selected and "backend" in selected:
+                subprocess.run([sys.executable, str(ROOT / "infrastructure/milvus/init_book_vectors.py"), "--if-empty"], check=True)
         except (KeyboardInterrupt, Exception):
             for name in reversed(launched):
                 stop_service(name)

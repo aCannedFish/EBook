@@ -39,6 +39,8 @@ from .assistant.tools import TOOL_NAMES, TOOL_SCHEMAS, UnifiedRegistry
 from .catalog import BookstoreOutOfReach, HttpInventoryBackend, InventoryBackend
 from .config import LLM, TOOLS
 from .guide.catalog import Book, Catalog
+from .guide.config import EMBEDDING
+from .guide.embedding import LocalSemanticEmbedder
 from .guide.tools import BookstoreTools as GuideBookstoreTools
 from .llm import ModelAPIError, build_client
 from .tools import BookstoreTools as InventoryToolset
@@ -379,6 +381,38 @@ def design_chat(payload: ChatRequest, inventory=Depends(require_inventory)):
         return generate(payload.message, payload.history)
     except (ValueError, AssertionError, RuntimeError) as error:
         raise HTTPException(502, str(error)) from error
+
+
+class EmbeddingRequest(BaseModel):
+    """OpenAI 兼容向量化请求，供书城语义检索与入库脚本复用本地 BGE 模型。"""
+    model: str = Field(default="BAAI/bge-small-zh-v1.5")
+    input: str | list[str]
+
+
+@lru_cache(maxsize=1)
+def _semantic_embedder() -> LocalSemanticEmbedder:
+    """进程内单例缓存本地语义模型，避免重复加载权重。"""
+    return LocalSemanticEmbedder(EMBEDDING.local_model)
+
+
+@app.post("/v1/embeddings")
+def create_embeddings(payload: EmbeddingRequest):
+    """返回归一化稠密向量（OpenAI /v1/embeddings 兼容格式）。"""
+    texts = [payload.input] if isinstance(payload.input, str) else list(payload.input)
+    texts = [text.strip() for text in texts if isinstance(text, str) and text.strip()]
+    if not texts:
+        raise HTTPException(400, "input 不能为空")
+    embedder = _semantic_embedder()
+    vectors = embedder.embed(texts)
+    return {
+        "object": "list",
+        "model": embedder.model_name,
+        "dimensions": embedder.dimensions,
+        "data": [
+            {"object": "embedding", "index": index, "embedding": vector}
+            for index, vector in enumerate(vectors)
+        ],
+    }
 
 
 if __name__ == "__main__":

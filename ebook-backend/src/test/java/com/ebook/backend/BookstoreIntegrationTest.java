@@ -190,4 +190,67 @@ class BookstoreIntegrationTest {
             assertThat((System.nanoTime() - start) / 1_000_000).isLessThan(8000);
         }
     }
+
+    @Test
+    void neo4jFriendRecommendationsMatchMultiHopAndFilterPurchasedBooks() {
+        assertThat(call(HttpMethod.GET, "/api/recommend/books", null, null).getStatusCode().value()).isEqualTo(401);
+        String jwt = token("DefaultUser", "123456");
+        assertThat(call(HttpMethod.GET, "/api/recommend/books?username=admin", jwt, null).getStatusCode().value())
+                .isEqualTo(403);
+        var response = call(HttpMethod.GET, "/api/recommend/books?limit=10", jwt, null);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var items = response.getBody();
+        assertThat(items.isArray()).isTrue();
+        assertThat(items.size()).isGreaterThanOrEqualTo(5);
+        assertThat(items.get(0).get("bookId").asLong()).isEqualTo(35L);
+        assertThat(items.get(0).get("friendPurchaseCount").asLong()).isEqualTo(4L);
+        var ids = new ArrayList<Long>();
+        items.forEach(item -> ids.add(item.get("bookId").asLong()));
+        // DefaultUser 已购图书 (1, 2, 4) 与 3 度好友独占图书 (36) 不应出现在推荐中。
+        assertThat(ids).doesNotContain(1L, 2L, 4L, 36L);
+    }
+
+    @Test
+    void milvusSemanticSearchRecallsZeroOverlapBooksAndAppliesMetadataFilter() {
+        assertThat(call(HttpMethod.GET, "/api/books/semantic-search?query=test", null, null)
+                .getStatusCode().value()).isEqualTo(401);
+        String jwt = token("DefaultUser", "123456");
+
+        String zeroOverlapQuery = java.net.URLEncoder.encode(
+                "怎么写好代码让程序更干净更容易维护和改进", java.nio.charset.StandardCharsets.UTF_8);
+        var headers = new HttpHeaders();
+        headers.setBearerAuth(jwt);
+        var semanticResp = rest.exchange(
+                URI.create(url("/api/books/semantic-search?query=" + zeroOverlapQuery + "&topK=5")),
+                HttpMethod.GET,
+                new HttpEntity<>(headers),
+                JsonNode.class);
+        assertThat(semanticResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var items = semanticResp.getBody();
+        assertThat(items.isArray()).isTrue();
+        assertThat(items.size()).isEqualTo(5);
+        double prevScore = Double.MAX_VALUE;
+        for (var item : items) {
+            assertThat(item.get("bookId").asLong()).isPositive();
+            assertThat(item.get("title").asText()).isNotBlank();
+            double score = item.get("score").asDouble();
+            assertThat(score).isGreaterThan(0.5).isLessThanOrEqualTo(prevScore);
+            prevScore = score;
+        }
+
+        String filterQuery = java.net.URLEncoder.encode(
+                "想看一本关于分布式系统底层原理的经典技术书", java.nio.charset.StandardCharsets.UTF_8);
+        String cat = java.net.URLEncoder.encode("计算机", java.nio.charset.StandardCharsets.UTF_8);
+        var filteredResp = rest.exchange(
+                URI.create(url("/api/books/semantic-search?query=" + filterQuery + "&category=" + cat + "&maxPrice=140&topK=5")),
+                HttpMethod.GET,
+                new HttpEntity<>(headers),
+                JsonNode.class);
+        assertThat(filteredResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(filteredResp.getBody().size()).isGreaterThanOrEqualTo(2);
+        var filteredIds = new ArrayList<Long>();
+        filteredResp.getBody().forEach(item -> filteredIds.add(item.get("bookId").asLong()));
+        // 计算机分类且价格 <= 140 的书应命中（如 bookId=4, 2），而高价书应被 Milvus 标量过滤排除。
+        assertThat(filteredIds).contains(4L, 2L);
+    }
 }

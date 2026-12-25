@@ -1,7 +1,8 @@
 import { Button, Card, Checkbox, Input, Space, Tabs, Typography } from "antd";
 import { useState } from "react";
-import { Form, Link, redirect, useActionData, useLoaderData, useSubmit } from "react-router-dom";
+import { Form, redirect, useActionData, useLoaderData, useSubmit } from "react-router-dom";
 import { loginUser, registerUser } from "../api/backendApi";
+import ThemeToggleButton from "../components/ThemeToggleButton";
 import { getRememberedUsername, getSnapshot, setAuthenticatedUser } from "../data/appStore";
 import { validateLoginForm, validateRegisterForm } from "../utils/validation";
 
@@ -135,25 +136,26 @@ function LoginPage() {
 
   return (
     <main className="auth">
+      <ThemeToggleButton className="auth__theme-toggle" />
       <Card className="auth__panel card" aria-label="登录表单">
         <header className="brand">
           <figure className="brand__logo" aria-label="网站 Logo">
-            <img src="/assets/logo.svg" alt="电子书城 Logo" width="42" height="42" />
+            <img src="/assets/logo.svg" alt="EBookStore Logo" width="28" height="28" />
           </figure>
           <div>
-            <div className="brand__title"><span className="brand__welcome">欢迎登录</span> EBook电子书城</div>
+            <div className="brand__title"><span className="brand__welcome">欢迎登录</span> EBookStore</div>
           </div>
         </header>
 
         <Tabs
-          className="u-mt-18"
+          className="u-mt-14"
           items={[
             {
               key: "login",
               label: "登录",
               children: (
                 <Form method="post" onSubmit={handleLogin}>
-                  <Space direction="vertical" size={12} className="auth-antd-form">
+                  <Space orientation="vertical" size={10} className="auth-antd-form">
                     <div className="field">
                       <label className="field__label" htmlFor="username">用户名</label>
                       <Input
@@ -176,9 +178,9 @@ function LoginPage() {
                     </div>
                     <div className="auth__actions">
                       <Checkbox checked={remember} onChange={(event) => setRemember(event.target.checked)}>
-                        Remember me
+                        记住用户名
                       </Checkbox>
-                      <Link className="link" to="/login">忘记密码？</Link>
+                      <span className="auth__hint">演示：DefaultUser / 123456</span>
                     </div>
                     <div className="auth__cta">
                       <Button type="primary" htmlType="submit">登录</Button>
@@ -194,7 +196,7 @@ function LoginPage() {
               label: "注册",
               children: (
                 <Form method="post" onSubmit={handleRegister}>
-                  <Space direction="vertical" size={12} className="auth-antd-form">
+                  <Space orientation="vertical" size={10} className="auth-antd-form">
                     <div className="field">
                       <label className="field__label" htmlFor="reg-username">用户名</label>
                       <Input

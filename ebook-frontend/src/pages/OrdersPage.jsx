@@ -1,4 +1,4 @@
-import { Input, Space, Tag, Typography } from "antd";
+import { Button, Input, Space, Typography } from "antd";
 import { Link, redirect, useLoaderData, useSubmit } from "react-router-dom";
 import ResourceTable from "../components/ResourceTable";
 import RowActions from "../components/RowActions";
@@ -159,23 +159,29 @@ function OrdersPage({
     {
       title: "订单号",
       dataIndex: "id",
-      render: (value) => <span className="order-id">{value}</span>
+      width: 156,
+      ellipsis: { showTitle: true },
+      render: (value) => <span className="order-id" title={value}>{value}</span>
     },
     ...(adminView
       ? [{
           title: "用户",
           dataIndex: "username",
+          width: 88,
+          ellipsis: { showTitle: true },
           render: (value, row) => value || `用户#${row.userId}`
         }]
       : []),
     {
       title: "下单时间",
       dataIndex: "createdAt",
-      render: (value) => formatDateTime(value)
+      width: 134,
+      render: (value) => <span className="mono-num">{formatDateTime(value)}</span>
     },
     {
       title: "状态",
       dataIndex: "status",
+      width: 78,
       render: (status) => <StatusTag status={status} metaMap={statusMeta} />
     },
     {
@@ -199,12 +205,19 @@ function OrdersPage({
     {
       title: "订单总价",
       dataIndex: "total",
+      width: 88,
       align: "right",
-      render: (value) => <strong>￥{Number(value).toFixed(2)}</strong>
+      render: (value) => (
+        <span className="price-display price-display--sm">
+          <span className="price-display__symbol">￥</span>
+          {Number(value).toFixed(2)}
+        </span>
+      )
     },
     {
       title: "操作",
       dataIndex: "action",
+      width: 118,
       align: "right",
       render: (_, row) => {
         const actions = [
@@ -250,32 +263,53 @@ function OrdersPage({
         <Typography.Title level={3} className="page__title">
           {adminView ? "全部订单" : "我的订单"}
         </Typography.Title>
-        <Tag>共 {rows.length} 单</Tag>
+        <span className="page__count">{rows.length} 单</span>
       </header>
 
       <div className="page__toolbar">
-        <Space wrap>
+        <Space wrap size={10} align="center">
+          <label className="filter-date-group">
+            <span>从</span>
+            <Input
+              size="small"
+              type="date"
+              value={filters.from || ""}
+              onChange={(event) => onFilterChange({ from: event.target.value })}
+            />
+          </label>
+          <label className="filter-date-group">
+            <span>至</span>
+            <Input
+              size="small"
+              type="date"
+              value={filters.to || ""}
+              onChange={(event) => onFilterChange({ to: event.target.value })}
+            />
+          </label>
           <Input
-            type="date"
-            value={filters.from || ""}
-            onChange={(event) => onFilterChange({ from: event.target.value })}
-          />
-          <Input
-            type="date"
-            value={filters.to || ""}
-            onChange={(event) => onFilterChange({ to: event.target.value })}
-          />
-          <Input
+            size="small"
+            allowClear
             placeholder="按书名过滤"
             value={filters.bookTitle || ""}
             onChange={(event) => onFilterChange({ bookTitle: event.target.value })}
-            style={{ width: 220 }}
+            style={{ width: 200 }}
           />
+          {filters.from || filters.to || filters.bookTitle ? (
+            <Button size="small" onClick={() => onFilterChange({ from: "", to: "", bookTitle: "" })}>
+              重置
+            </Button>
+          ) : null}
         </Space>
       </div>
 
       <section className="page__section orders" aria-label="订单列表">
-        <ResourceTable rowKey="id" dataSource={rows} columns={columns} />
+        <ResourceTable
+          rowKey="id"
+          dataSource={rows}
+          columns={columns}
+          tableLayout="fixed"
+          emptyText="暂无订单记录"
+        />
       </section>
     </section>
   );

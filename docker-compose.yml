@@ -1,0 +1,67 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ebook-hw12-mysql
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      LANG: C.UTF-8
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ebook_backend
+    volumes:
+      - ./ebook-backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./ebook-backend/src/main/resources/data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+      - hw12-mysql-data:/var/lib/mysql
+    networks:
+      - ebook-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--protocol=TCP", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: ebook-hw12-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - hw12-redis-data:/data
+    networks:
+      - ebook-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  ebook-backend:
+    build:
+      context: ./ebook-backend
+      dockerfile: Dockerfile
+    image: ebook-backend:hw12
+    container_name: ebook-hw12-backend
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/ebook_backend?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      SPRING_KAFKA_LISTENER_AUTO_STARTUP: "false"
+      SPRING_KAFKA_ADMIN_AUTO_CREATE: "false"
+      APP_REVIEWS_ENABLED: "false"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ebook-net
+
+networks:
+  ebook-net:
+    driver: bridge
+
+volumes:
+  hw12-mysql-data:
+  hw12-redis-data:

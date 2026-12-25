@@ -1,8 +1,10 @@
-import { Alert, Button, Card, Descriptions, Space, Tag, Typography } from "antd";
+import { ArrowLeftOutlined } from "@ant-design/icons";
+import { Alert, Button, Descriptions, Space, Typography } from "antd";
 import { Form, redirect, useActionData, useLoaderData, useLocation, useNavigate, useParams } from "react-router-dom";
 import { addToCart, ensureBooksLoaded, fetchAndStoreBookById, getBookById, setPageSearch } from "../data/appStore";
 import { requireAuthSnapshot } from "../routes/authRouteHandlers";
 import { getApiErrorMessage } from "../utils/apiError";
+import BookReviews from "../components/BookReviews";
 import { isOutOfStock } from "../utils/stock";
 
 export async function bookDetailLoader({ params }) {
@@ -110,14 +112,19 @@ function BookDetailPage({
   return (
     <article className="page card" aria-label="书籍详情内容">
       <header className="page__header">
-        <div>
-          {/* 使用 Ant Design Typography 输出详情页标题和副标题。 */}
-          <Typography.Title level={3} className="page__title">{book.title}</Typography.Title>
-          <Typography.Paragraph className="page__desc">分类：{book.category} · 作者：{book.author}</Typography.Paragraph>
-        </div>
-        <Tag color={book.stockType === "warn" ? "orange" : book.stockType === "out" ? "red" : "green"} aria-label="库存状态">
+        <Space size={12} align="center" wrap>
+          <Button size="small" icon={<ArrowLeftOutlined />} onClick={() => navigate("/books")}>
+            返回
+          </Button>
+          <div>
+            <Typography.Title level={3} className="page__title">{book.title}</Typography.Title>
+            <Typography.Paragraph className="page__desc">{book.author} · {book.category}</Typography.Paragraph>
+          </div>
+        </Space>
+        <span className={`stock-label stock-label--${book.stockType}`} aria-label="库存状态">
+          <span className="stock-label__dot" aria-hidden="true" />
           {book.stockType === "out" ? "缺货" : book.stockType === "warn" ? "库存紧张" : "库存充足"}
-        </Tag>
+        </span>
       </header>
 
       {actionError ? (
@@ -132,26 +139,28 @@ function BookDetailPage({
         </figure>
 
         <section className="detail__content" aria-label="书籍信息">
-          <Typography.Paragraph className="detail__sub">
-            价格：<span className="price">￥{book.price.toFixed(2)}</span>
-          </Typography.Paragraph>
+          <div className="detail__price">
+            <span className="price-display price-display--lg">
+              <span className="price-display__symbol">￥</span>
+              {book.price.toFixed(2)}
+            </span>
+          </div>
 
-          {/* 使用 Ant Design Descriptions 展示结构化书籍元数据。 */}
-          <Card size="small">
-            <Descriptions column={1} size="small">
-              <Descriptions.Item label="分类">{book.category}</Descriptions.Item>
-              <Descriptions.Item label="出版社">{book.publisher}</Descriptions.Item>
-              <Descriptions.Item label="库存">
-                {book.stockText} · 库存 {book.stockQty ?? 0} 本
-              </Descriptions.Item>
-              <Descriptions.Item label="ISBN">{book.isbn}</Descriptions.Item>
-              <Descriptions.Item label="发货方式">{book.format}</Descriptions.Item>
-            </Descriptions>
-          </Card>
+          <Descriptions column={{ xs: 1, sm: 2 }} size="small" bordered className="detail__meta-table">
+            <Descriptions.Item label="分类">{book.category}</Descriptions.Item>
+            <Descriptions.Item label="出版社">{book.publisher}</Descriptions.Item>
+            <Descriptions.Item label="库存">
+              <span className="mono-num">{book.stockText} · {book.stockQty ?? 0} 本</span>
+            </Descriptions.Item>
+            <Descriptions.Item label="ISBN">
+              <span className="mono-num">{book.isbn}</span>
+            </Descriptions.Item>
+            <Descriptions.Item label="发货方式" span={2}>{book.format}</Descriptions.Item>
+          </Descriptions>
 
           <section className="detail__desc" aria-label="作品简介">
-            <Typography.Title level={4}>作品简介</Typography.Title>
-            <Typography.Paragraph>{book.description}</Typography.Paragraph>
+            <h4 className="detail__desc-title">作品简介</h4>
+            <p className="detail__desc-text">{book.description}</p>
           </section>
 
           <section className="detail__cta" aria-label="操作入口">
@@ -172,6 +181,7 @@ function BookDetailPage({
           </section>
         </section>
       </section>
+      <BookReviews key={bookId} bookId={bookId} />
     </article>
   );
 }

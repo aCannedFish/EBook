@@ -1,4 +1,4 @@
-import { AutoComplete, Button, Form, Input, InputNumber, Modal, Space, Tag, Typography } from "antd";
+import { AutoComplete, Button, Form, Input, InputNumber, Modal, Space, Typography } from "antd";
 import { useMemo, useState } from "react";
 import { useLoaderData, useSubmit } from "react-router-dom";
 import ResourceTable from "../components/ResourceTable";
@@ -92,27 +92,39 @@ function AdminBooksPage({ books, search, onSave, onDelete }) {
     {
       title: "封面",
       dataIndex: "cover",
+      width: 58,
       render: (cover, row) => (
-        <img src={cover} alt={row.title} width={48} height={64} style={{ objectFit: "cover" }} />
+        <img
+          src={cover}
+          alt={row.title}
+          width={38}
+          height={52}
+          style={{ objectFit: "cover", display: "block", border: "1px solid var(--border)", borderRadius: 2 }}
+        />
       )
     },
-    { title: "书名", dataIndex: "title" },
-    { title: "作者", dataIndex: "author" },
-    { title: "ISBN", dataIndex: "isbn" },
+    { title: "书名", dataIndex: "title", ellipsis: { showTitle: true } },
+    { title: "作者", dataIndex: "author", width: 152, ellipsis: { showTitle: true } },
+    {
+      title: "ISBN",
+      dataIndex: "isbn",
+      width: 138,
+      render: (isbn) => <span className="mono-num">{isbn}</span>
+    },
     {
       title: "库存",
       dataIndex: "stockQty",
+      width: 106,
       render: (qty, row) => (
-        <Space direction="vertical" size={0}>
-          <strong>{qty}</strong>
-          <Tag color={row.stockType === "ok" ? "green" : row.stockType === "warn" ? "orange" : "red"}>
-            {row.stockText}
-          </Tag>
-        </Space>
+        <span className={`stock-label stock-label--${row.stockType} mono-num`}>
+          {row.stockText} · {qty}
+        </span>
       )
     },
     {
       title: "操作",
+      width: 118,
+      align: "right",
       render: (_, row) => (
         <RowActions
           actions={[
@@ -130,7 +142,15 @@ function AdminBooksPage({ books, search, onSave, onDelete }) {
         <Typography.Title level={3} className="page__title">书籍管理</Typography.Title>
         <Button type="primary" onClick={() => openEditor(null)}>新增图书</Button>
       </header>
-      <ResourceTable rowKey="id" dataSource={rows} columns={columns} />
+      <div className="page__section">
+        <ResourceTable
+          rowKey="id"
+          dataSource={rows}
+          columns={columns}
+          scrollX={760}
+          tableLayout="fixed"
+        />
+      </div>
 
       <Modal
         title={editing ? "编辑图书" : "新增图书"}

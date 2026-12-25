@@ -1,8 +1,10 @@
-import { Col, Row, Select, Space, Tag, Typography, Alert } from "antd";
+import { Alert, Button, Empty, Select, Space, Typography } from "antd";
 import { useEffect, useMemo, useState } from "react";
 import BookCard from "../components/BookCard";
+import FriendRecommendations from "../components/FriendRecommendations";
+import SemanticBookSearch from "../components/SemanticBookSearch";
 import { redirect, useActionData, useLoaderData, useSearchParams } from "react-router-dom";
-import { addToCart, ensureBooksLoaded, loadCatalogBooks, setPageSearch } from "../data/appStore";
+import { addToCart, ensureBooksLoaded, getSnapshot, loadCatalogBooks, setPageSearch } from "../data/appStore";
 import { requireAuthSnapshot } from "../routes/authRouteHandlers";
 import { getApiErrorMessage } from "../utils/apiError";
 import { buildBookEntry, normalize } from "../utils/bookSearch";
@@ -53,6 +55,7 @@ export async function booksAction({ request }) {
 }
 
 const ALPHABET = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "#"];
+let cachedBooksFilter = { userId: null, category: "", letter: "" };
 
 // 书城主页：关键词、分类和拼音首字母三种筛选可以叠加。
 function BooksPage({
@@ -62,7 +65,9 @@ function BooksPage({
   actionError
 }) {
   const [, setSearchParams] = useSearchParams();
-  const [category, setCategory] = useState("");
+  const userId = getSnapshot().user?.id ?? null;
+  const restoredFilter = cachedBooksFilter.userId === userId ? cachedBooksFilter : null;
+  const [category, setCategory] = useState(restoredFilter?.category || "");
 
   // 分类集合完全由当前书目生成：管理员新增一个分类后，这里会自动多一个标签。
   const categories = useMemo(() => {
@@ -96,7 +101,11 @@ function BooksPage({
     [filteredByText]
   );
 
-  const [letter, setLetter] = useState("");
+  const [letter, setLetter] = useState(restoredFilter?.letter || "");
+
+  useEffect(() => {
+    cachedBooksFilter = { userId, category, letter };
+  }, [userId, category, letter]);
 
   // 切换分类后原来选中的字母可能已经没有书，自动回到全部。
   useEffect(() => {
@@ -130,77 +139,112 @@ function BooksPage({
   // 当前页面只保留内容主体。
   return (
     <section className="page card" aria-label="书籍列表页面">
-      <header className="page__header">
-        <div>
-          {/* 使用 Ant Design Typography 统一标题层级语义。 */}
-          <Typography.Title level={3} className="page__title">书籍列表</Typography.Title>
-        </div>
-        <Space wrap>
-          <label htmlFor="catalog-sort">排序</label>
-          <Select
-            id="catalog-sort"
-            style={{ width: 180 }}
-            value={sort}
-            options={SORT_OPTIONS}
-            onChange={changeSort}
-          />
-          <Tag color="blue">共 {filteredBooks.length} 本</Tag>
-        </Space>
-      </header>
-
       {actionError ? (
         <div className="page__toolbar">
           <Alert type="error" showIcon message={actionError} />
         </div>
       ) : null}
 
-      <div className="page__toolbar book-filter">
-        <span className="book-filter__label">分类</span>
-        <Space size={[8, 8]} wrap>
-          <Tag.CheckableTag checked={!category} onChange={() => setCategory("")}>
-            全部
-          </Tag.CheckableTag>
-          {categories.map((item) => (
-            <Tag.CheckableTag
-              key={item}
-              checked={category === item}
-              onChange={() => setCategory(category === item ? "" : item)}
-            >
-              {item}
-            </Tag.CheckableTag>
-          ))}
-        </Space>
-      </div>
+      <SemanticBookSearch categories={categories} />
 
-      <div className="book-layout">
-        {/* 使用 Ant Design Row/Col 统一响应式栅格，保持原卡片网格布局。 */}
-        <Row gutter={[16, 16]} aria-label="书籍卡片列表" className="book-antd-grid">
-          {filteredBooks.map((book) => (
-            <Col key={book.id} xs={24} sm={12} lg={8} xl={6} className="book-antd-col">
-              <BookCard book={book} />
-            </Col>
-          ))}
-        </Row>
-        <nav className="book-alphabet" aria-label="按拼音首字母筛选">
-          {ALPHABET.map((item) => {
-            const count = letterCounts[item] || 0;
-            const active = letter === item;
-            return (
+      <FriendRecommendations />
+
+      <section className="catalog-section" aria-label="全部书目">
+        <header className="catalog-section__header">
+          <Space size={10} align="baseline">
+            <Typography.Title level={4} className="catalog-section__title">全部书目</Typography.Title>
+            <span className="page__count">{filteredBooks.length} 本</span>
+          </Space>
+          <Space size={8} align="center">
+            <label htmlFor="catalog-sort" className="catalog-section__sort-label">排序</label>
+            <Select
+              id="catalog-sort"
+              size="small"
+              style={{ width: 172 }}
+              value={sort}
+              options={SORT_OPTIONS}
+              onChange={changeSort}
+            />
+          </Space>
+        </header>
+
+        <div className="book-filter">
+          <span className="book-filter__label">分类</span>
+          <Space size={[6, 6]} wrap>
+            <button
+              type="button"
+              className={`book-filter__btn${!category ? " book-filter__btn--active" : ""}`}
+              aria-pressed={!category}
+              onClick={() => setCategory("")}
+            >
+              全部
+            </button>
+            {categories.map((item) => {
+              const active = category === item;
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  className={`book-filter__btn${active ? " book-filter__btn--active" : ""}`}
+                  aria-pressed={active}
+                  onClick={() => setCategory(active ? "" : item)}
+                >
+                  {item}
+                </button>
+              );
+            })}
+            {letter ? (
               <button
-                key={item}
                 type="button"
-                className={`book-alphabet__letter${active ? " book-alphabet__letter--active" : ""}`}
-                disabled={count === 0}
-                aria-pressed={active}
-                aria-label={active ? `取消 ${item} 筛选` : `筛选以 ${item} 开头的书`}
-                onClick={() => setLetter(active ? "" : item)}
+                className="book-filter__btn book-filter__btn--active"
+                onClick={() => setLetter("")}
               >
-                {item}
+                首字母 {letter} ×
               </button>
-            );
-          })}
-        </nav>
-      </div>
+            ) : null}
+          </Space>
+        </div>
+
+        <div className="book-layout">
+          {filteredBooks.length === 0 ? (
+            <div className="book-empty-state">
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="未找到符合当前筛选条件的图书">
+                <Button size="small" onClick={() => { setCategory(""); setLetter(""); }}>
+                  重置筛选
+                </Button>
+              </Empty>
+            </div>
+          ) : (
+            <div
+              aria-label="书籍卡片列表"
+              className={`book-catalog-grid${filteredBooks.length <= 2 ? " book-catalog-grid--sparse" : ""}`}
+            >
+              {filteredBooks.map((book) => (
+                <BookCard key={book.id} book={book} />
+              ))}
+            </div>
+          )}
+          <nav className="book-alphabet" aria-label="按拼音首字母筛选">
+            {ALPHABET.map((item) => {
+              const count = letterCounts[item] || 0;
+              const active = letter === item;
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  className={`book-alphabet__letter${active ? " book-alphabet__letter--active" : ""}`}
+                  disabled={count === 0}
+                  aria-pressed={active}
+                  aria-label={active ? `取消 ${item} 筛选` : `筛选以 ${item} 开头的书`}
+                  onClick={() => setLetter(active ? "" : item)}
+                >
+                  {item}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </section>
     </section>
   );
 }

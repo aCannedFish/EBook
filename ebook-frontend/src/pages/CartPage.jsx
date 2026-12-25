@@ -1,5 +1,5 @@
 import { DeleteOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Checkbox, Select, Space, Tag, Typography } from "antd";
+import { Alert, Button, Card, Checkbox, Empty, Select, Space, Typography } from "antd";
 import { Link, redirect, useActionData, useLoaderData, useNavigate, useSubmit } from "react-router-dom";
 import ResourceTable from "../components/ResourceTable";
 import RowActions from "../components/RowActions";
@@ -146,30 +146,52 @@ function CartPage({
     });
   };
 
-  // 使用 Ant Design Table 定义购物车列，统一表格渲染与交互控件。
   const columns = [
     {
       title: "书名",
       dataIndex: "book",
       render: (_, row) => (
-        <Link className="link" to={`/books/${row.bookId}`} state={{ book: row.book }}>
-          {row.book.title}
-        </Link>
+        <div className="cart-book-cell">
+          <img
+            src={row.book.cover}
+            alt={row.book.title}
+            className="cart-book-cell__cover"
+            onError={(event) => {
+              const image = event.currentTarget;
+              if (image.dataset.fallbackApplied === "true") return;
+              image.dataset.fallbackApplied = "true";
+              image.src = "/assets/logo.svg";
+            }}
+          />
+          <Link className="link cart-book-cell__title" to={`/books/${row.bookId}`} state={{ book: row.book }}>
+            {row.book.title}
+          </Link>
+        </div>
       )
     },
     {
       title: "作者",
       dataIndex: "author",
+      width: 140,
+      ellipsis: { showTitle: true },
       render: (_, row) => row.book.author
     },
     {
       title: "单价",
       dataIndex: "unitPrice",
-      render: (_, row) => `￥${row.book.price.toFixed(2)}`
+      width: 88,
+      align: "right",
+      render: (_, row) => (
+        <span className="price-display price-display--sm">
+          <span className="price-display__symbol">￥</span>
+          {row.book.price.toFixed(2)}
+        </span>
+      )
     },
     {
       title: "数量",
       dataIndex: "qty",
+      width: 78,
       render: (_, row) => (
         <Select
           size="small"
@@ -183,12 +205,19 @@ function CartPage({
     {
       title: "小计",
       dataIndex: "subtotal",
+      width: 96,
       align: "right",
-      render: (_, row) => <strong>￥{row.subtotal.toFixed(2)}</strong>
+      render: (_, row) => (
+        <span className="price-display price-display--sm">
+          <span className="price-display__symbol">￥</span>
+          {row.subtotal.toFixed(2)}
+        </span>
+      )
     },
     {
       title: "操作",
       dataIndex: "action",
+      width: 84,
       align: "right",
       render: (_, row) => (
         <RowActions
@@ -212,7 +241,7 @@ function CartPage({
     <section className="page card" aria-label="购物车页面">
       <header className="page__header">
         <Typography.Title level={3} className="page__title">我的购物车</Typography.Title>
-        <Tag>共 {rows.length} 件</Tag>
+        <span className="page__count">{rows.length} 件</span>
       </header>
 
       {actionError ? (
@@ -226,59 +255,76 @@ function CartPage({
         </div>
       ) : null}
 
-      <section className="cart" aria-label="购物车内容区">
-        <Card className="panel" title="商品">
-          <Space className="cart-antd-toolbar">
-            {/* 使用 Ant Design Checkbox 管理全选操作，仍然提交到原 action。 */}
-            <Checkbox checked={allSelected} onChange={(event) => onToggleSelectAll(event.target.checked)}>
-              全选
-            </Checkbox>
-          </Space>
-          <ResourceTable
-            rowKey="bookId"
-            dataSource={rows}
-            columns={columns}
-            rowSelection={{
-              selectedRowKeys,
-              onSelect: (record, selected) => onToggleItem(record.bookId, selected),
-              onSelectAll: (selected) => onToggleSelectAll(selected)
-            }}
-          />
-        </Card>
-
-        <Card
-          className="panel"
-          title="结算"
-          extra={<Tag color="orange">待结算</Tag>}
-        >
-          {/* 使用 Ant Design Typography + Button 构建结算摘要与操作区。 */}
-          <div className="summary" aria-label="价格汇总">
-            <div className="summary__row">
-              <span>商品金额</span>
-              <strong>￥{subtotal.toFixed(2)}</strong>
-            </div>
-            <div className="summary__row">
-              <span>优惠</span>
-              <strong>￥0.00</strong>
-            </div>
-            <div className="summary__row summary__total">
-              <span>合计</span>
-              <strong>￥{subtotal.toFixed(2)}</strong>
-            </div>
+      {rows.length === 0 ? (
+        <div className="page__section">
+          <div className="empty-panel">
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={keyword ? "没有找到匹配的购物车图书" : "购物车还是空的"}>
+              <Button type="primary" onClick={() => navigate("/books")}>
+                去书城逛逛
+              </Button>
+            </Empty>
           </div>
+        </div>
+      ) : (
+        <section className="cart" aria-label="购物车内容区">
+          <Card className="panel" title="商品">
+            <Space className="cart-antd-toolbar">
+              <Checkbox checked={allSelected} onChange={(event) => onToggleSelectAll(event.target.checked)}>
+                全选
+              </Checkbox>
+            </Space>
+            <ResourceTable
+              rowKey="bookId"
+              dataSource={rows}
+              columns={columns}
+              tableLayout="fixed"
+              emptyText="购物车还是空的"
+              rowSelection={{
+                selectedRowKeys,
+                onSelect: (record, selected) => onToggleItem(record.bookId, selected),
+                onSelectAll: (selected) => onToggleSelectAll(selected)
+              }}
+            />
+          </Card>
 
-          <Space className="summary__actions">
-            <Button onClick={() => navigate("/books")}>继续选购</Button>
-            <Button
-              type="primary"
-              disabled={selectedRows.length === 0 || Boolean(checkoutBlockedMessage)}
-              onClick={onCheckout}
-            >
-              结算
-            </Button>
-          </Space>
-        </Card>
-      </section>
+          <Card className="panel cart-summary" title="结算">
+            <div className="summary" aria-label="价格汇总">
+              <div className="summary__row">
+                <span>商品金额</span>
+                <span className="price-display price-display--sm">
+                  <span className="price-display__symbol">￥</span>
+                  {subtotal.toFixed(2)}
+                </span>
+              </div>
+              <div className="summary__row">
+                <span>优惠</span>
+                <span className="mono-num">￥0.00</span>
+              </div>
+              <div className="summary__row summary__total">
+                <span>合计</span>
+                <span className="price-display price-display--lg">
+                  <span className="price-display__symbol">￥</span>
+                  {subtotal.toFixed(2)}
+                </span>
+              </div>
+            </div>
+
+            <div className="cart-summary__actions">
+              <Button
+                type="primary"
+                block
+                disabled={selectedRows.length === 0 || Boolean(checkoutBlockedMessage)}
+                onClick={onCheckout}
+              >
+                去结算
+              </Button>
+              <Button block onClick={() => navigate("/books")}>
+                继续选购
+              </Button>
+            </div>
+          </Card>
+        </section>
+      )}
     </section>
   );
 }

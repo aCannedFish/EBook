@@ -1,12 +1,16 @@
-/* 客服助手页面的样式。命名沿用站内 BEM 约定：块 __ 元素 -- 修饰符。
-   合并后一个页面包含两种展示：执行步骤（Thought / Action / Observation）
-   与最终答复；前者用卡片，后者用聊天气泡。 */
+/* 客服助手页面样式 — 全面适配浅色 / 深色双主题令牌 */
 
 .assistant {
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  gap: 16px;
+  align-items: stretch;
+  gap: 14px;
+  max-width: 1320px;
+  width: 100%;
+  margin: 0 auto;
+  flex: 1 1 0;
+  min-height: 460px;
+  max-height: calc(100vh - 86px);
 }
 
 .assistant__panel {
@@ -14,41 +18,83 @@
   max-width: 1040px;
   min-width: 0;
   flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
-/* 会话选择独立于消息滚动区，URL 中的会话编号支持刷新和返回旧会话。 */
+.assistant__panel .ant-card-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .assistant__history {
   flex: 0 0 240px;
   min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.assistant__history .ant-card-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .assistant__session-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 16px;
-  max-height: 66vh;
+  margin-top: 12px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+.assistant__session-list::-webkit-scrollbar,
+.assistant__thread::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.assistant__session-list::-webkit-scrollbar-thumb,
+.assistant__thread::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 2px;
 }
 
 .assistant__session {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 10px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 8px 10px;
   text-align: left;
   cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 90ms ease;
 }
 
-.assistant__session:hover,
+.assistant__session:hover {
+  border-color: var(--border-strong);
+  background: var(--panel-subtle);
+}
+
+.assistant__session:active { transform: translateY(1px); }
+
 .assistant__session--active {
-  background: #eaf3ff;
-  border-color: #91caff;
+  background: var(--panel-2);
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 
-.assistant__session:disabled {
-  cursor: wait;
-}
+.assistant__session:disabled { cursor: wait; }
 
 .assistant__session-title {
   display: block;
@@ -58,7 +104,7 @@
 }
 
 .assistant__session time {
-  color: #8c8c8c;
+  color: var(--muted-2);
   font-size: 12px;
 }
 
@@ -67,53 +113,59 @@
   text-align: center;
 }
 
-.assistant__alert {
-  margin-bottom: 16px;
-}
+.assistant__alert { margin-bottom: 16px; }
 
 .assistant__thread {
-  min-height: 260px;
-  max-height: 62vh;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 4px 4px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
 }
 
 .assistant__pending {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #656d76;
+  color: var(--muted);
   font-size: 13px;
   padding: 8px 4px;
 }
 
 /* 消息 */
-
 .assistant-msg {
   display: flex;
   gap: 12px;
   margin-bottom: 20px;
 }
 
-.assistant-msg--user {
-  flex-direction: row-reverse;
-}
+.assistant-msg--user { flex-direction: row-reverse; }
 
 .assistant-msg__avatar {
   flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  border-radius: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #eaf3ff;
-  color: #1677ff;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.assistant-msg--user .assistant-msg__avatar {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border-color: var(--btn-primary-bg);
 }
 
 .assistant-msg--bot .assistant-msg__avatar {
-  background: #f6f8fa;
-  color: #1f2328;
+  background: var(--panel-2);
+  color: var(--text);
 }
 
 .assistant-msg__body {
@@ -121,7 +173,6 @@
   min-width: 0;
 }
 
-/* 助手那侧要放下步骤卡片与宽表，留宽一点少横向滚动。 */
 .assistant-msg--bot .assistant-msg__body {
   max-width: 92%;
   flex: 1;
@@ -138,52 +189,37 @@
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #656d76;
+  color: var(--muted);
   margin-bottom: 6px;
 }
 
 .assistant-msg__text {
-  background: #f6f8fa;
-  border: 1px solid #d8dee4;
-  border-radius: 10px;
-  padding: 10px 14px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 9px 12px;
   line-height: 1.7;
 }
 
 .assistant-msg--user .assistant-msg__text {
-  background: #eaf3ff;
-  border-color: #b6d7ff;
+  background: var(--panel-2);
+  border-color: var(--border-popup);
 }
 
-.assistant-msg__text p {
-  margin: 0 0 6px;
-}
-
-.assistant-msg__text p:last-child {
-  margin-bottom: 0;
-}
+.assistant-msg__text p { margin: 0 0 6px; }
+.assistant-msg__text p:last-child { margin-bottom: 0; }
 
 .assistant-msg__text--error {
-  background: #fff2f0;
-  border-color: #ffccc7;
-  color: #a8071a;
+  background: rgba(220, 38, 38, 0.08);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
-/* 助手回复的 Markdown 渲染结果。
-   模型爱用表格做价格对比、用列表分点，所以段间距收紧、表格可横向滚动、
-   代码换行而不撑破气泡。 */
-
-.assistant-md > :first-child {
-  margin-top: 0;
-}
-
-.assistant-md > :last-child {
-  margin-bottom: 0;
-}
-
-.assistant-md p {
-  margin: 0 0 8px;
-}
+/* Markdown 渲染 */
+.assistant-md > :first-child { margin-top: 0; }
+.assistant-md > :last-child { margin-bottom: 0; }
+.assistant-md p { margin: 0 0 8px; }
 
 .assistant-md h1,
 .assistant-md h2,
@@ -197,7 +233,7 @@
 .assistant-md h1,
 .assistant-md h2 {
   padding-bottom: 4px;
-  border-bottom: 1px solid #e3e8ee;
+  border-bottom: 1px solid var(--border);
 }
 
 .assistant-md ul,
@@ -206,32 +242,26 @@
   padding-left: 22px;
 }
 
-.assistant-md li {
-  margin-bottom: 3px;
-}
-
-.assistant-md li > p {
-  margin-bottom: 3px;
-}
-
-.assistant-md strong {
-  font-weight: 600;
-}
+.assistant-md li { margin-bottom: 3px; }
+.assistant-md li > p { margin-bottom: 3px; }
+.assistant-md strong { font-weight: 700; }
 
 .assistant-md code {
-  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
-  background: rgba(27, 31, 36, 0.07);
-  border-radius: 4px;
-  padding: 1px 5px;
+  background: var(--panel-2);
+  color: var(--text);
+  border-radius: 2px;
+  padding: 1px 4px;
 }
 
 .assistant-md pre {
-  background: #0d1117;
-  color: #e6edf3;
-  border-radius: 8px;
-  padding: 11px 13px;
-  margin: 10px 0;
+  background: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  margin: 8px 0;
   overflow-x: auto;
 }
 
@@ -247,26 +277,22 @@
 .assistant-md blockquote {
   margin: 8px 0;
   padding: 2px 0 2px 12px;
-  border-left: 3px solid #d8dee4;
-  color: #57606a;
+  border-left: 3px solid var(--border-popup);
+  color: var(--muted);
 }
 
 .assistant-md hr {
   border: 0;
-  border-top: 1px solid #e3e8ee;
+  border-top: 1px solid var(--border);
   margin: 14px 0;
 }
 
 .assistant-md a {
-  color: #1677ff;
+  color: var(--accent);
   text-decoration: none;
 }
+.assistant-md a:hover { text-decoration: underline; }
 
-.assistant-md a:hover {
-  text-decoration: underline;
-}
-
-/* 表格：display:block + overflow-x 让宽表在气泡内横向滚动，而不是把布局撑破。 */
 .assistant-md table {
   display: block;
   width: max-content;
@@ -279,7 +305,7 @@
 
 .assistant-md th,
 .assistant-md td {
-  border: 1px solid #d8dee4;
+  border: 1px solid var(--border);
   padding: 5px 10px;
   text-align: left;
   vertical-align: top;
@@ -287,88 +313,70 @@
 }
 
 .assistant-md th {
-  background: #f6f8fa;
-  font-weight: 600;
+  background: var(--panel-subtle);
+  font-weight: 700;
 }
 
-/* 执行步骤：一步一张卡片 */
-
-.assistant-msg__steps {
-  margin-bottom: 12px;
-}
+/* 执行步骤 */
+.assistant-msg__steps { margin-bottom: 12px; }
 
 .assistant-step {
-  border: 1px solid #e5e7eb;
-  border-left: 3px solid #52c41a;
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  background: #fcfdff;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--ok);
+  border-radius: 2px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  background: var(--panel-subtle);
 }
 
 .assistant-step--failed {
-  border-left-color: #ff4d4f;
-  background: #fffafa;
+  border-left-color: var(--danger);
+  background: rgba(220, 38, 38, 0.06);
 }
 
 .assistant-step--running {
-  border-left-color: #1677ff;
-  background: #f0f7ff;
+  border-left-color: var(--accent);
+  background: rgba(37, 99, 235, 0.08);
 }
 
-.assistant-step--interrupted {
-  border-left-color: #faad14;
-}
+.assistant-step--interrupted { border-left-color: var(--warn); }
 
 .assistant-step__head {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #656d76;
+  color: var(--muted);
   margin-bottom: 8px;
 }
 
 .assistant-step__index {
-  font-weight: 600;
-  color: #1f2328;
+  font-weight: 700;
+  color: var(--text);
 }
 
-.assistant-step__duration {
-  margin-left: auto;
-}
-
-.assistant-step__section {
-  margin-bottom: 8px;
-}
+.assistant-step__duration { margin-left: auto; }
+.assistant-step__section { margin-bottom: 8px; }
 
 .assistant-step__label {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   margin-right: 6px;
 }
 
-.assistant-step__label--thought {
-  color: #d48806;
-}
-
-.assistant-step__label--action {
-  color: #1677ff;
-}
-
-.assistant-step__label--observation {
-  color: #389e0d;
-}
+.assistant-step__label--thought { color: var(--warn); }
+.assistant-step__label--action { color: var(--accent); }
+.assistant-step__label--observation { color: var(--ok); }
 
 .assistant-step__thought {
   display: inline;
   margin: 0;
   font-size: 13px;
   line-height: 1.7;
-  color: #1f2328;
+  color: var(--text);
 }
 
 .assistant-step__action {
@@ -380,31 +388,31 @@
 }
 
 .assistant-step__name {
-  background: #f6f8fa;
-  border: 1px solid #e5e7eb;
-  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 2px;
   padding: 1px 6px;
   font-size: 12.5px;
 }
 
 .assistant-step__args {
-  color: #57606a;
+  color: var(--muted);
   font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 
-.assistant-step__hint {
-  margin-top: 8px;
-}
+.assistant-step__hint { margin-top: 8px; }
 
 .assistant-step__json,
 .assistant-passage__text {
-  background: #0d1117;
-  color: #c9d1d9;
-  border-radius: 6px;
-  padding: 10px 12px;
+  background: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 9px 11px;
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.55;
   max-height: 260px;
   overflow: auto;
   white-space: pre-wrap;
@@ -412,8 +420,7 @@
   margin: 0;
 }
 
-/* 观测：库存与售价 */
-
+/* 观测 */
 .assistant-facts {
   display: flex;
   flex-wrap: wrap;
@@ -422,16 +429,8 @@
   font-size: 13px;
   margin-top: 4px;
 }
-
-.assistant-facts__title {
-  font-weight: 600;
-}
-
-.assistant-facts__author {
-  color: #656d76;
-}
-
-/* 观测：竞品报价 */
+.assistant-facts__title { font-weight: 700; }
+.assistant-facts__author { color: var(--muted); }
 
 .assistant-quotes {
   list-style: none;
@@ -439,96 +438,70 @@
   padding: 0;
   font-size: 13px;
 }
-
 .assistant-quotes__item {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 4px 0;
-  border-bottom: 1px dashed #eef0f3;
+  border-bottom: 1px dashed var(--border);
 }
-
-.assistant-quotes__item:last-of-type {
-  border-bottom: 0;
-}
-
+.assistant-quotes__item:last-of-type { border-bottom: 0; }
 .assistant-quotes__platform {
   min-width: 88px;
-  font-weight: 600;
+  font-weight: 700;
 }
-
-.assistant-quotes__delivery {
-  color: #656d76;
-  font-size: 12px;
-}
-
+.assistant-quotes__delivery,
 .assistant-quotes__note {
-  color: #656d76;
+  color: var(--muted);
   font-size: 12px;
-  padding-top: 4px;
 }
-
-/* 观测：书目检索 */
+.assistant-quotes__note { padding-top: 4px; }
 
 .assistant-books {
   list-style: none;
   margin: 4px 0 0;
   padding: 0;
 }
-
 .assistant-books__item {
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 7px 10px;
   margin-bottom: 6px;
-  background: #fff;
+  background: var(--panel);
 }
-
 .assistant-books__title {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
-
 .assistant-books__author {
   font-weight: 400;
-  color: #656d76;
+  color: var(--muted);
   margin-left: 6px;
 }
-
 .assistant-books__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #656d76;
+  color: var(--muted);
   margin-top: 4px;
 }
-
-.assistant-books__score {
-  margin-left: auto;
-}
-
+.assistant-books__score { margin-left: auto; }
 .assistant-books__note {
   font-size: 12px;
-  color: #656d76;
+  color: var(--muted);
 }
 
-/* 观测：政策条款 */
-
-.assistant-passages {
-  margin-top: 4px;
-}
-
+.assistant-passages { margin-top: 4px; }
 .assistant-passage {
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 7px 10px;
   margin-bottom: 6px;
-  background: #fff;
+  background: var(--panel);
 }
-
 .assistant-passage__head {
   display: flex;
   flex-wrap: wrap;
@@ -537,23 +510,17 @@
   font-size: 12.5px;
   margin-bottom: 6px;
 }
-
-.assistant-passage__heading {
-  font-weight: 600;
-}
-
+.assistant-passage__heading { font-weight: 700; }
 .assistant-passage__id {
-  color: #8c8c8c;
+  color: var(--muted-2);
   margin-left: auto;
 }
 
 /* 输入区 */
-
 .assistant__examples {
   padding: 12px 0;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--border);
 }
-
 .assistant__composer {
   display: flex;
   gap: 10px;
@@ -563,14 +530,20 @@
 @media (max-width: 1000px) {
   .assistant {
     flex-direction: column;
+    flex: none;
+    height: auto;
+    min-height: 0;
+    max-height: none;
   }
-
   .assistant__history {
     width: 100%;
+    height: auto;
     flex-basis: auto;
   }
-
-  .assistant__session-list {
-    max-height: 180px;
+  .assistant__session-list { max-height: 180px; }
+  .assistant__panel { height: auto; }
+  .assistant__thread {
+    min-height: 280px;
+    max-height: 60vh;
   }
 }

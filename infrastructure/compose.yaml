@@ -1,4 +1,16 @@
 services:
+  mongo:
+    image: mongo:8.0
+    container_name: ebook-mongo-integrated
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
   kafka:
     image: apache/kafka:3.9.1
     container_name: ebook-kafka-integrated
@@ -34,5 +46,57 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  neo4j:
+    image: neo4j:5-community
+    container_name: ebook-neo4j-integrated
+    ports:
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/ebook123456
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:7474"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  milvus:
+    image: milvusdb/milvus:v2.4.15
+    container_name: ebook-milvus-integrated
+    command: ["milvus", "run", "standalone"]
+    stop_grace_period: 30s
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      ETCD_USE_EMBED: "true"
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      ETCD_CONFIG_PATH: /milvus/configs/embedEtcd.yaml
+      COMMON_STORAGETYPE: local
+    ports:
+      - "127.0.0.1:19530:19530"
+      - "127.0.0.1:9091:9091"
+    volumes:
+      - ./milvus/embedEtcd.yaml:/milvus/configs/embedEtcd.yaml:ro
+      - milvus-data:/var/lib/milvus
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 25
+      start_period: 25s
+  attu:
+    image: zilliz/attu:v2.4
+    container_name: ebook-attu-integrated
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      MILVUS_URL: milvus:19530
+    depends_on:
+      milvus:
+        condition: service_healthy
 volumes:
+  mongo-data:
   redis-data:
+  neo4j-data:
+  milvus-data:

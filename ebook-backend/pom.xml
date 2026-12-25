@@ -22,6 +22,15 @@
     </properties>
 
     <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-mongodb</artifactId>
+        </dependency>
+        <!-- 好友购书推荐图谱使用 Neo4j 图数据库及 Spring Data Neo4j。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-neo4j</artifactId>
+        </dependency>
         <!-- 排队下单、详情缓存与 QPS 治理分别使用课程要求的中间件。 -->
         <dependency>
             <groupId>org.springframework.kafka</groupId>

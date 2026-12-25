@@ -1,4 +1,4 @@
-import { Input, Space, Tabs, Tag, Typography } from "antd";
+import { Button, Input, Space, Tabs, Typography } from "antd";
 import { useLoaderData, useSubmit } from "react-router-dom";
 import ResourceTable from "../components/ResourceTable";
 import { loadStats, setPageSearch, setStatsFilters } from "../data/appStore";
@@ -44,45 +44,81 @@ function StatsPage({ user, bookSalesStats, userSpendingStats, myPurchaseStats, f
 
   const bookColumns = [
     { title: "书名", dataIndex: "title" },
-    { title: "销量（本）", dataIndex: "totalQty", sorter: (a, b) => a.totalQty - b.totalQty },
+    {
+      title: "销量（本）",
+      dataIndex: "totalQty",
+      align: "right",
+      render: (value) => <span className="mono-num">{value}</span>,
+      sorter: (a, b) => a.totalQty - b.totalQty
+    },
     {
       title: "销售额",
       dataIndex: "totalAmount",
-      render: (value) => formatPrice(value),
+      align: "right",
+      render: (value) => <span className="mono-num">{formatPrice(value)}</span>,
       sorter: (a, b) => a.totalAmount - b.totalAmount
     }
   ];
 
   const spendingColumns = [
     { title: "用户名", dataIndex: "username" },
-    { title: "购书总本数", dataIndex: "totalQty" },
+    {
+      title: "购书总本数",
+      dataIndex: "totalQty",
+      align: "right",
+      render: (value) => <span className="mono-num">{value}</span>
+    },
     {
       title: "累计消费",
       dataIndex: "totalAmount",
-      render: (value) => formatPrice(value)
+      align: "right",
+      render: (value) => <span className="mono-num">{formatPrice(value)}</span>
     }
   ];
 
   const myColumns = [
     { title: "书名", dataIndex: "title" },
-    { title: "购买数量", dataIndex: "qty" },
-    { title: "金额", dataIndex: "amount", render: (value) => formatPrice(value) }
+    {
+      title: "购买数量",
+      dataIndex: "qty",
+      align: "right",
+      render: (value) => <span className="mono-num">{value}</span>
+    },
+    {
+      title: "金额",
+      dataIndex: "amount",
+      align: "right",
+      render: (value) => <span className="mono-num">{formatPrice(value)}</span>
+    }
   ];
 
   const filterBar = (
     <div className="page__toolbar">
-      <Space wrap>
-        <Input
-          type="date"
-          value={filters.from || ""}
-          onChange={(event) => onFilterChange({ from: event.target.value })}
-        />
-        <Input
-          type="date"
-          value={filters.to || ""}
-          onChange={(event) => onFilterChange({ to: event.target.value })}
-        />
-        <Tag color="blue">不含已取消订单</Tag>
+      <Space wrap size={10} align="center">
+        <label className="filter-date-group">
+          <span>从</span>
+          <Input
+            size="small"
+            type="date"
+            value={filters.from || ""}
+            onChange={(event) => onFilterChange({ from: event.target.value })}
+          />
+        </label>
+        <label className="filter-date-group">
+          <span>至</span>
+          <Input
+            size="small"
+            type="date"
+            value={filters.to || ""}
+            onChange={(event) => onFilterChange({ to: event.target.value })}
+          />
+        </label>
+        {filters.from || filters.to ? (
+          <Button size="small" onClick={() => onFilterChange({ from: "", to: "" })}>
+            重置
+          </Button>
+        ) : null}
+        <span className="page__hint">不含已取消订单</span>
       </Space>
     </div>
   );
@@ -105,6 +141,7 @@ function StatsPage({ user, bookSalesStats, userSpendingStats, myPurchaseStats, f
                     rowKey="bookId"
                     columns={bookColumns}
                     dataSource={bookSalesStats}
+                    emptyText="暂无统计数据"
                   />
                 )
               },
@@ -116,6 +153,7 @@ function StatsPage({ user, bookSalesStats, userSpendingStats, myPurchaseStats, f
                     rowKey="userId"
                     columns={spendingColumns}
                     dataSource={userSpendingStats}
+                    emptyText="暂无统计数据"
                   />
                 )
               }
@@ -130,10 +168,10 @@ function StatsPage({ user, bookSalesStats, userSpendingStats, myPurchaseStats, f
     <section className="page card" aria-label="我的购书统计">
       <header className="page__header">
         <Typography.Title level={3} className="page__title">我的购书统计</Typography.Title>
-        <Space>
-          <Tag color="blue">总本数：{myPurchaseStats?.totalQty || 0}</Tag>
-          <Tag color="green">总金额：{formatPrice(myPurchaseStats?.totalAmount || 0)}</Tag>
-        </Space>
+        <div className="stats-summary">
+          <span>总本数 <strong>{myPurchaseStats?.totalQty || 0}</strong></span>
+          <span>总金额 <strong>{formatPrice(myPurchaseStats?.totalAmount || 0)}</strong></span>
+        </div>
       </header>
       {filterBar}
       <div className="page__section">
@@ -141,6 +179,7 @@ function StatsPage({ user, bookSalesStats, userSpendingStats, myPurchaseStats, f
           rowKey="bookId"
           columns={myColumns}
           dataSource={myPurchaseStats?.items || []}
+          emptyText="暂无统计数据"
         />
       </div>
     </section>

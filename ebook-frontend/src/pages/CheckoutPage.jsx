@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Card, Space, Steps, Typography } from "antd";
+import { Alert, Button, Space, Steps, Typography } from "antd";
 import { Link, useLoaderData } from "react-router-dom";
 import { fetchOrderJob, watchOrder } from "../api/orderApi";
 import { ensureBooksLoaded, ensureCartLoaded } from "../data/appStore";
@@ -52,48 +52,57 @@ export default function CheckoutPage() {
   const result =
     typeof job.result === "string" ? JSON.parse(job.result) : job.result;
   return (
-    <Card title="订单进度" className="checkout-progress">
-      <Steps
-        current={terminal ? 2 : job.status === "PROCESSING" ? 1 : 0}
-        status={job.status === "FAILED" ? "error" : "process"}
-        items={[
-          { title: "已排队" },
-          { title: "正在处理" },
-          { title: "处理完成" },
-        ]}
-      />
-      <Typography.Paragraph style={{ marginTop: 24 }}>
-        排队编号：{job.id}
-      </Typography.Paragraph>
-      <Alert
-        type={
-          job.status === "FAILED"
-            ? "error"
-            : job.status === "SUCCEEDED"
-              ? "success"
-              : "info"
-        }
-        showIcon
-        message={job.message}
-      />
-      {result ? (
-        <Typography.Paragraph style={{ marginTop: 16 }}>
-          订单号：{result.id}，金额：￥{result.totalPrice}
+    <section className="page card checkout-page" aria-label="订单进度">
+      <header className="page__header">
+        <Typography.Title level={3} className="page__title">订单进度</Typography.Title>
+      </header>
+      <div className="page__section">
+        <Steps
+          current={terminal ? 2 : job.status === "PROCESSING" ? 1 : 0}
+          status={job.status === "FAILED" ? "error" : "process"}
+          items={[
+            { title: "已排队" },
+            { title: "正在处理" },
+            { title: "处理完成" },
+          ]}
+        />
+        <Typography.Paragraph style={{ marginTop: 20, marginBottom: 12 }}>
+          排队编号：<span className="mono-num">{job.id}</span>
         </Typography.Paragraph>
-      ) : null}
-      {error ? (
-        <Alert type="warning" message={error} style={{ marginTop: 16 }} />
-      ) : null}
-      <Space style={{ marginTop: 24 }}>
-        <Link to="/orders">
-          <Button type="primary" disabled={!terminal}>
-            查看订单
-          </Button>
-        </Link>
-        <Link to="/cart">
-          <Button>返回购物车</Button>
-        </Link>
-      </Space>
-    </Card>
+        <Alert
+          type={
+            job.status === "FAILED"
+              ? "error"
+              : job.status === "SUCCEEDED"
+                ? "success"
+                : "info"
+          }
+          showIcon
+          message={job.message}
+        />
+        {result ? (
+          <Typography.Paragraph style={{ marginTop: 14, marginBottom: 0 }}>
+            订单号：<span className="mono-num">{result.id}</span>，金额：
+            <span className="price-display price-display--sm" style={{ marginLeft: 4 }}>
+              <span className="price-display__symbol">￥</span>
+              {Number(result.totalPrice).toFixed(2)}
+            </span>
+          </Typography.Paragraph>
+        ) : null}
+        {error ? (
+          <Alert type="warning" showIcon message={error} style={{ marginTop: 14 }} />
+        ) : null}
+        <Space style={{ marginTop: 20 }}>
+          <Link to="/orders">
+            <Button type="primary" disabled={!terminal}>
+              查看订单
+            </Button>
+          </Link>
+          <Link to="/cart">
+            <Button>返回购物车</Button>
+          </Link>
+        </Space>
+      </div>
+    </section>
   );
 }

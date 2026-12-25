@@ -1,6 +1,7 @@
-import { Button, Space, Switch, Tag, Typography } from "antd";
+import { Switch, Typography } from "antd";
 import { useLoaderData, useSubmit } from "react-router-dom";
 import ResourceTable from "../components/ResourceTable";
+import StatusTag from "../components/StatusTag";
 import { ensureAdminUsersLoaded, setPageSearch, toggleUserEnabled } from "../data/appStore";
 import { requireAdminSnapshot } from "../routes/authRouteHandlers";
 
@@ -36,6 +37,15 @@ export async function adminUsersAction({ request }) {
   return null;
 }
 
+const roleMeta = {
+  "管理员": { label: "管理员", color: "gold" }
+};
+
+const enabledMeta = {
+  true: { label: "正常", color: "green" },
+  false: { label: "已禁用", color: "red" }
+};
+
 function AdminUsersPage({ users, search, onToggleEnabled }) {
   const keyword = search.trim().toLowerCase();
   const rows = users.filter((user) => {
@@ -46,22 +56,29 @@ function AdminUsersPage({ users, search, onToggleEnabled }) {
   });
 
   const columns = [
-    { title: "用户名", dataIndex: "username" },
-    { title: "邮箱", dataIndex: "email" },
+    { title: "用户名", dataIndex: "username", width: 200, ellipsis: { showTitle: true } },
+    { title: "邮箱", dataIndex: "email", ellipsis: { showTitle: true } },
     {
       title: "角色",
       dataIndex: "level",
-      render: (level) => <Tag color={level === "管理员" ? "gold" : "blue"}>{level}</Tag>
+      width: 120,
+      render: (level) => (
+        <StatusTag
+          status={level}
+          metaMap={{ ...roleMeta, [level]: roleMeta[level] || { label: level, color: "blue" } }}
+        />
+      )
     },
     {
       title: "状态",
       dataIndex: "enabled",
-      render: (enabled) => (
-        <Tag color={enabled ? "green" : "red"}>{enabled ? "正常" : "已禁用"}</Tag>
-      )
+      width: 120,
+      render: (enabled) => <StatusTag status={String(Boolean(enabled))} metaMap={enabledMeta} />
     },
     {
       title: "操作",
+      width: 120,
+      align: "right",
       render: (_, row) => (
         <Switch
           checked={row.enabled}
@@ -78,9 +95,18 @@ function AdminUsersPage({ users, search, onToggleEnabled }) {
     <section className="page card" aria-label="用户管理页面">
       <header className="page__header">
         <Typography.Title level={3} className="page__title">用户管理</Typography.Title>
-        <Tag>共 {rows.length} 人</Tag>
+        <span className="page__count">{rows.length} 人</span>
       </header>
-      <ResourceTable rowKey="id" dataSource={rows} columns={columns} />
+      <div className="page__section">
+        <ResourceTable
+          rowKey="id"
+          dataSource={rows}
+          columns={columns}
+          scrollX={680}
+          tableLayout="fixed"
+          emptyText="暂无用户"
+        />
+      </div>
     </section>
   );
 }

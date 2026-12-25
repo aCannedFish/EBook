@@ -1,0 +1,8 @@
+[
+  {"isbn":"978-0-00-000000-1","sample":"gates","author":"小林","rating":5,"text":"用真值表对照逻辑门很直观。","replies":[{"author":"阿宁","text":"把每种输入都列出来就容易理解了。"},{"author":"小林","text":"我也用这个方法检查电路。"}]},
+  {"isbn":"978-0-00-000000-1","sample":"numbers","author":"阿宁","rating":4,"text":"进制转换的例题适合入门。","replies":[{"author":"小周","text":"十六进制那道例题对我很有帮助。"}]},
+  {"isbn":"978-0-00-000000-1","sample":"timing","author":"小周","rating":3,"text":"第一次读时序图时需要来回对照。","replies":[{"author":"小吴","text":"可以先标出上升沿。"},{"author":"小许","text":"我会把输入输出画在同一张图上。"},{"author":"小周","text":"谢谢，我准备重新画一遍。"}]},
+  {"isbn":"978-0-00-000000-1","sample":"counter","author":"小吴","rating":5,"text":"计数器的例子可以直接拿来做实验。","replies":[{"author":"小林","text":"我试过四位计数器，很有意思。"}]},
+  {"isbn":"978-0-00-000000-1","sample":"exercise","author":"小许","rating":4,"text":"课后题适合检验自己是否真正看懂。","replies":[{"author":"阿宁","text":"你做了组合逻辑那组吗？"},{"author":"小许","text":"做了，最后一题值得再想一遍。"}]},
+  {"isbn":"978-1-00-000000-2","sample":"graphics","author":"小陈","rating":2,"text":"投影变换这一节需要补一些线性代数。","replies":[{"author":"小周","text":"可以先复习矩阵乘法。"}]}
+]

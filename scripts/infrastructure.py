@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""管理 EBook 的本机 MySQL、Kafka 和 Redis，保留容器数据并应用增量表结构。"""
+"""管理 EBook 的本机 MySQL、Kafka、Redis 和 MongoDB，保留容器数据并应用增量表结构。"""
 from pathlib import Path
 import argparse
 import subprocess
@@ -67,18 +67,21 @@ def start():
                         "AND index_name='idx_books_category_price'").strip()
     if index_count == "0":
         mysql("ALTER TABLE ebook_backend.books ADD INDEX idx_books_category_price(category,price)")
-    run(["docker", "compose", "-f", str(ROOT / "infrastructure/compose.yaml"), "up", "-d", "--wait", "--wait-timeout", "120"])
-    print("中间件已就绪：MySQL 3307，Kafka 9092，Redis 6379。", flush=True)
+    run(["docker", "compose", "-f", str(ROOT / "infrastructure/compose.yaml"), "up", "-d", "--wait", "--wait-timeout", "180"])
+    cypher_init = (ROOT / "infrastructure/neo4j/init.cypher").read_text(encoding="utf-8")
+    run(["docker", "exec", "-i", "ebook-neo4j-integrated", "cypher-shell",
+         "-u", "neo4j", "-p", "ebook123456"], input=cypher_init, capture_output=True)
+    print("中间件已就绪：MySQL 3307，Kafka 9092，Redis 6379，MongoDB 27017，Neo4j 7474/7687，Milvus 19530，Attu 3000。", flush=True)
 
 
 def stop():
-    """停止本项目的中间件；保留业务库、订单库和缓存持久化数据。"""
+    """停止本项目的中间件；保留业务库、订单库、缓存、图谱和向量持久化数据。"""
     if not docker_ready():
         print("Docker 后台不可连接，已跳过容器停止；容器状态暂时无法确认，数据未删除。", flush=True)
         return
     run(["docker", "compose", "-f", str(ROOT / "infrastructure/compose.yaml"), "stop"])
     run(["docker", "stop", MYSQL], stdout=subprocess.DEVNULL)
-    print("MySQL、Kafka、Redis 已停止，数据保留。", flush=True)
+    print("MySQL、Kafka、Redis、MongoDB、Neo4j、Milvus、Attu 已停止，数据保留。", flush=True)
 
 
 def main():

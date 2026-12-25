@@ -6,10 +6,11 @@ import {
   Select,
   Space,
   Table,
+  Tabs,
   Tag,
   Typography,
 } from "antd";
-import { useLoaderData } from "react-router-dom";
+import { useLoaderData, useLocation, useNavigate } from "react-router-dom";
 import {
   fetchArchitecture,
   probeDetail,
@@ -18,13 +19,21 @@ import {
 } from "../api/orderApi";
 import { ensureBooksLoaded } from "../data/appStore";
 import { requireAdminSnapshot } from "../routes/authRouteHandlers";
+import { ApiDesignPanel } from "./ApiDesignPage";
 import "./OperationsPage.css";
 
 /** 先核验管理员身份，再读取书目、缓存计数和限流配置作为演示初始值。 */
 export async function operationsLoader() {
   requireAdminSnapshot();
   const books = await ensureBooksLoaded();
-  return { books, state: await fetchArchitecture() };
+  let state = null;
+  let stateError = "";
+  try {
+    state = await fetchArchitecture();
+  } catch (failure) {
+    stateError = failure?.message || "无法读取运行状态";
+  }
+  return { books, state, stateError };
 }
 
 /** 等待指定毫秒数，让上一轮详情测试的流量退出统计窗口。 */
@@ -42,9 +51,15 @@ function eventDisplay(event) {
   };
 }
 
-/** 管理员在原书城中检查真实订单回调、跨库状态、缓存与 MySQL 执行计划。 */
+/** 管理员在原书城中检查真实订单回调、跨库状态、缓存、MySQL 执行计划与接口设计。 */
 export default function OperationsPage() {
-  const { books, state } = useLoaderData();
+  const { books, state, stateError } = useLoaderData();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const activeTab = location.pathname.startsWith("/contract")
+    ? "contract"
+    : "operations";
+
   const [bookId, setBookId] = useState(Number(books[0]?.id));
   const [accepted, setAccepted] = useState(null);
   const [events, setEvents] = useState([]);
@@ -137,14 +152,14 @@ export default function OperationsPage() {
     }
   }
 
-  return (
-    <Space direction="vertical" size={20} style={{ width: "100%" }}>
-      <Typography.Title level={3}>运行检查</Typography.Title>
+  const operationsContent = (
+    <Space orientation="vertical" size={14} style={{ width: "100%" }}>
+      {stateError ? <Alert type="warning" showIcon message={stateError} /> : null}
       {error ? <Alert type="error" showIcon message={error} /> : null}
-      <Card title="订单处理" className="order-operations">
+      <Card size="small" title="订单处理" className="order-operations">
         <Space wrap>
           <Select
-            style={{ width: 400 }}
+            style={{ width: 380, maxWidth: "100%" }}
             value={bookId}
             onChange={setBookId}
             showSearch
@@ -165,10 +180,11 @@ export default function OperationsPage() {
             模拟入库失败
           </Button>
         </Space>
-        <Typography.Paragraph style={{ marginTop: 12 }}>
-          Kafka Topic：{state.topic}。库存库：{state.inventoryDatabase}
-          。订单库：{state.orderDatabase}。
-        </Typography.Paragraph>
+        <div className="ops-meta-bar ops-meta-bar--spaced">
+          <span>Topic：{state?.topic ?? "-"}</span>
+          <span>库存库：{state?.inventoryDatabase ?? "-"}</span>
+          <span>订单库：{state?.orderDatabase ?? "-"}</span>
+        </div>
         {accepted ? (
           <div className="order-accepted">
             <Typography.Text code>
@@ -199,10 +215,10 @@ export default function OperationsPage() {
         ) : null}
       </Card>
       {proofs.length ? (
-        <Card title="跨库状态" className="saga-proof">
+        <Card size="small" title="跨库状态" className="saga-proof">
           {proofs.map((proof) => (
-            <div key={proof.job.id} style={{ marginBottom: 20 }}>
-              <Typography.Paragraph>
+            <div key={proof.job.id} style={{ marginBottom: 16 }}>
+              <Typography.Paragraph style={{ marginBottom: 8 }}>
                 排队编号：{proof.job.id}　状态：{proof.job.status}　预留状态：
                 {proof.inventory.status}
               </Typography.Paragraph>
@@ -218,16 +234,18 @@ export default function OperationsPage() {
                   { title: "购买数量", dataIndex: "qty" },
                 ]}
               />
-              <Typography.Paragraph>
+              <Typography.Paragraph style={{ marginTop: 8, marginBottom: 0 }}>
                 ebook_orders 中该请求订单数：0 → {proof.orders.length}
               </Typography.Paragraph>
             </div>
           ))}
         </Card>
       ) : null}
-      <Card title="缓存与限流" className="cache-operations">
-        <Space>
-          <Tag>Sentinel：{state.limiter.qps} QPS</Tag>
+      <Card size="small" title="缓存与限流" className="cache-operations">
+        <Space wrap align="center">
+          <span className="ops-inline-meta">
+            限流阈值：{state?.limiter?.qps ?? "-"} QPS
+          </span>
           <Button disabled={Boolean(busy)} onClick={checkCache}>
             检查缓存
           </Button>
@@ -238,7 +256,7 @@ export default function OperationsPage() {
         {cacheResult ? (
           <div className="cache-result">
             <Table
-              style={{ marginTop: 16 }}
+              style={{ marginTop: 12 }}
               size="small"
               pagination={false}
               rowKey={(_, index) => index}
@@ -250,7 +268,7 @@ export default function OperationsPage() {
                 { title: "耗时ms", dataIndex: "elapsedMs" },
               ]}
             />
-            <Typography.Paragraph>
+            <Typography.Paragraph style={{ marginTop: 8, marginBottom: 0 }}>
               数据库加载：{cacheResult.before.databaseLoads} →{" "}
               {cacheResult.after.databaseLoads}；缓存命中：
               {cacheResult.before.hits} → {cacheResult.after.hits}；空值命中：
@@ -260,7 +278,7 @@ export default function OperationsPage() {
         ) : null}
         {pressure ? (
           <div className="pressure-result">
-            <Typography.Paragraph>
+            <Typography.Paragraph style={{ marginTop: 10, marginBottom: 6 }}>
               并发请求：{pressure.concurrentRequests}　HTTP 200：
               {pressure.counts[200] || 0}　HTTP 429：{pressure.counts[429] || 0}
             </Typography.Paragraph>
@@ -274,7 +292,7 @@ export default function OperationsPage() {
           </div>
         ) : null}
       </Card>
-      <Card title="索引分析" className="database-operations">
+      <Card size="small" title="索引分析" className="database-operations">
         <Button
           loading={busy === "benchmark"}
           disabled={Boolean(busy)}
@@ -283,8 +301,8 @@ export default function OperationsPage() {
           生成10万书目并分析
         </Button>
         {benchmark ? (
-          <div className="benchmark-result">
-            <Typography.Paragraph>
+          <div className="benchmark-result" style={{ marginTop: 12 }}>
+            <Typography.Paragraph style={{ marginBottom: 8 }}>
               数据库：{benchmark.database}　books 行数：{benchmark.bookCount}
               　索引：{benchmark.index}
             </Typography.Paragraph>
@@ -302,5 +320,35 @@ export default function OperationsPage() {
         ) : null}
       </Card>
     </Space>
+  );
+
+  return (
+    <section className="page card" aria-label="系统运维">
+      <header className="page__header">
+        <Typography.Title level={3} className="page__title">
+          系统运维
+        </Typography.Title>
+      </header>
+      <div className="page__section">
+        <Tabs
+          activeKey={activeTab}
+          onChange={(key) =>
+            navigate(key === "contract" ? "/contract" : "/admin/operations")
+          }
+          items={[
+            {
+              key: "operations",
+              label: "运行检查",
+              children: operationsContent,
+            },
+            {
+              key: "contract",
+              label: "接口设计",
+              children: <ApiDesignPanel />,
+            },
+          ]}
+        />
+      </div>
+    </section>
   );
 }
